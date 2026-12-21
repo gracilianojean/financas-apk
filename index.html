@@ -1739,7 +1739,7 @@ var AUTH = {
   state: "boot", uid: null, email: "", name: "", emailVerified: false,
   idToken: null, tokenExp: 0, refreshToken: null,
   profile: null, seeded: null, verifyNotice: "", subscription: null,
-  sync: "idle", queue: [], processing: false,
+  sync: "idle", queue: [], processing: false, flushPromise: null, lastSync: null,
   form: { mode: "entrar", name: "", email: "", password: "", error: "", msg: "", busy: false, showPassword: false },
   importForm: { code: "", error: "", msg: "", busy: false },
   backupMsg: "", backupError: "",
@@ -1856,13 +1856,44 @@ function syncLabel() {
   if (AUTH.queue.length) return AUTH.queue.length + " alteração(ões) para sincronizar";
   return "Sincronizado";
 }
+function dataCounts() {
+  return { txs: DB.txs.length, days: DB.days.length, goals: DB.goals.length, queue: AUTH.queue.length };
+}
+function countsLabel() {
+  var c = dataCounts();
+  return c.txs + " lançamentos, " + c.days + " dias de venda, " + c.goals +
+    (c.goals === 1 ? " meta" : " metas");
+}
+/* Estado do Jean em 2026-12-20: meta seeded=true mas saldo zerado.
+   A flag era gravada antes das escritas confirmadas; se faltarem
+   registos, a importacao volta a aparecer como reparacao. */
+function needsSeedRepair() {
+  return isJeanEmail() && AUTH.seeded === true &&
+    (DB.txs.length === 0 || DB.days.length === 0 || DB.goals.length === 0);
+}
+function lastSyncLabel() {
+  if (!AUTH.lastSync) return "ainda não sincronizou nesta sessão";
+  var when = new Date(AUTH.lastSync.at);
+  var hh = pad(when.getHours()) + ":" + pad(when.getMinutes());
+  return (AUTH.lastSync.ok ? "ok às " : "falhou às ") + hh + " · " + (AUTH.lastSync.msg || "");
+}
+function jeanDiagnosticsHtml() {
+  if (!isJeanEmail()) return "";
+  var c = dataCounts();
+  return '<div style="margin-top:10px" aria-label="Diagnóstico da conta do Jean">' +
+    '<div class="set-row"><span class="k">Lançamentos</span><span class="v num">' + c.txs + "</span></div>" +
+    '<div class="set-row"><span class="k">Dias de venda</span><span class="v num">' + c.days + "</span></div>" +
+    '<div class="set-row"><span class="k">Metas</span><span class="v num">' + c.goals + "</span></div>" +
+    '<div class="set-row"><span class="k">Pendentes p/ sincronizar</span><span class="v num">' + c.queue + "</span></div>" +
+    '<div class="set-row"><span class="k">Última sincronização</span><span class="v">' + esc(lastSyncLabel()) + "</span></div></div>";
+}
 function lsGet(k) { try { var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function cacheKey() { return "fin-cache-" + AUTH.uid; }
 function queueKey() { return "fin-queue-" + AUTH.uid; }
 function saveCache() {
   if (!AUTH.uid) return;
-  lsSet(cacheKey(), { db: DB, snap: SNAP, profile: AUTH.profile, seeded: AUTH.seeded, subscription: AUTH.subscription, emailVerified: AUTH.emailVerified, chartModel: S.chartModel, chartPeriod: S.chartPeriod, savedAt: Date.now() });
+  lsSet(cacheKey(), { db: DB, snap: SNAP, profile: AUTH.profile, seeded: AUTH.seeded, subscription: AUTH.subscription, emailVerified: AUTH.emailVerified, chartModel: S.chartModel, chartPeriod: S.chartPeriod, lastSync: AUTH.lastSync, savedAt: Date.now() });
   lsSet(queueKey(), AUTH.queue);
 }
 function loadCache() {
@@ -1876,6 +1907,7 @@ function loadCache() {
   if (c.subscription) AUTH.subscription = c.subscription;
   if (typeof c.emailVerified === "boolean") AUTH.emailVerified = c.emailVerified;
   if (typeof c.seeded === "boolean") AUTH.seeded = c.seeded;
+  if (c.lastSync) AUTH.lastSync = c.lastSync;
   if (c.chartModel) S.chartModel = c.chartModel;
   if (c.chartPeriod) S.chartPeriod = c.chartPeriod;
   if (DB.theme) S.theme = DB.theme === "claro" ? "claro" : "escuro";
@@ -2146,25 +2178,48 @@ function persist() {
   saveCache();
   processQueue();
 }
-function processQueue() {
+/* Esvazia a fila em ordem e devolve promessa com o resultado real.
+   Erro nao apaga operacoes: ficam pendentes (auto-flush ao voltar a
+   ligacao/login) e o resultado fica registado em AUTH.lastSync. */
+function flushQueue() {
   sanitizeQueue();
-  if (AUTH.processing || !AUTH.uid || !AUTH.queue.length) { updateSyncBadge(); return; }
+  if (AUTH.flushPromise) return AUTH.flushPromise;
+  if (!AUTH.uid || !AUTH.queue.length) {
+    updateSyncBadge();
+    return Promise.resolve({ ok: true, remaining: AUTH.queue.length });
+  }
   AUTH.processing = true;
   AUTH.sync = "syncing"; updateSyncBadge();
-  var op = AUTH.queue[0];
-  var req = op.method === "DELETE" ? fsFetch("DELETE", op.path) : patchDoc(op.path, op.fields);
-  req.then(function () {
-    AUTH.queue.shift();
+  function step() {
+    if (!AUTH.queue.length) return Promise.resolve({ ok: true, remaining: 0 });
+    var op = AUTH.queue[0];
+    var req = op.method === "DELETE" ? fsFetch("DELETE", op.path) : patchDoc(op.path, op.fields);
+    return req.then(function () {
+      AUTH.queue.shift();
+      saveCache(); updateSyncBadge();
+      return step();
+    }).catch(function (e) {
+      AUTH.sync = (e && (e.status === 403 || e.status === 400)) ? "error" : "offline";
+      AUTH.lastSync = { at: Date.now(), ok: false,
+        msg: friendlyError(e) + (e && e.status ? " (" + e.status + ")" : "") +
+          " · " + AUTH.queue.length + " pendente(s)" };
+      saveCache(); updateSyncBadge();
+      return { ok: false, remaining: AUTH.queue.length, error: e };
+    });
+  }
+  AUTH.flushPromise = Promise.resolve().then(step).then(function (result) {
     AUTH.processing = false;
-    if (!AUTH.queue.length) AUTH.sync = "idle";
+    AUTH.flushPromise = null;
+    if (result.ok) {
+      AUTH.sync = "idle";
+      AUTH.lastSync = { at: Date.now(), ok: true, msg: countsLabel() };
+    }
     saveCache(); updateSyncBadge();
-    processQueue();
-  }).catch(function (e) {
-    AUTH.processing = false;
-    AUTH.sync = (e && (e.status === 403 || e.status === 400)) ? "error" : "offline";
-    saveCache(); updateSyncBadge();
+    return result;
   });
+  return AUTH.flushPromise;
 }
+function processQueue() { return flushQueue(); }
 function updateSyncBadge() {
   var el = document.querySelector(".sync-badge");
   if (el) el.textContent = syncLabel();
@@ -2408,12 +2463,17 @@ function loadRemoteData() {
     if (meta && typeof meta.seeded === "boolean") AUTH.seeded = meta.seeded;
     SNAP = snapshotOf();
     AUTH.sync = AUTH.queue.length ? AUTH.sync : "idle";
+    AUTH.lastSync = { at: Date.now(), ok: true, msg: countsLabel() };
     saveCache();
   });
 }
 function enterApp() {
   AUTH.state = "app";
   if (AUTH.verifyNotice) { S.notice = AUTH.verifyNotice; AUTH.verifyNotice = ""; }
+  if (!S.notice && needsSeedRepair()) {
+    S.notice = "Seus dados constam como trazidos, mas faltam registos (" + countsLabel() +
+      "). Use Trazer meus dados abaixo para reparar com o código.";
+  }
   render();
   processQueue();
 }
@@ -2482,17 +2542,21 @@ function loadAccount() {
     render();
   });
 }
+/* Flush primeiro; so recarrega do servidor depois de confirmar as
+   escritas, para nunca apagar dados locais ainda nao enviados. */
 function processQueueAndRefresh() {
-  var tries = 0;
-  function wait() {
-    if (!AUTH.queue.length && !AUTH.processing) {
-      return loadRemoteData().then(function () { render(); }).catch(function () { AUTH.sync = "offline"; updateSyncBadge(); });
-    }
-    if (++tries > 60) return Promise.resolve();
-    return new Promise(function (res) { setTimeout(res, 500); }).then(wait);
-  }
-  processQueue();
-  return wait();
+  return flushQueue().then(function (result) {
+    if (!result.ok) { render(); return result; }
+    return loadRemoteData().then(function () {
+      render();
+      return { ok: true, remaining: 0, counts: dataCounts() };
+    }).catch(function (e) {
+      AUTH.sync = "offline";
+      AUTH.lastSync = { at: Date.now(), ok: false, msg: friendlyError(e) };
+      saveCache(); render();
+      return { ok: false, remaining: AUTH.queue.length, error: e };
+    });
+  });
 }
 function bootAuth() {
   var session = lsGet("fin-session");
@@ -2549,7 +2613,7 @@ function saveImportCode() {
   lsSet(key, code || null);
 }
 function restoreImportCode() {
-  if (!isJeanEmail() || AUTH.seeded === true) return "";
+  if (!isJeanEmail() || (AUTH.seeded === true && !needsSeedRepair())) return "";
   if (AUTH.importForm.code) return AUTH.importForm.code;
   var key = importCodeKey();
   var saved = key ? lsGet(key) : null;
@@ -2563,8 +2627,9 @@ function clearImportCode() {
 }
 function importSeed(code) {
   var f = AUTH.importForm;
+  var repair = needsSeedRepair();
   f.code = normalizeImportCode(code == null ? f.code : code);
-  if (isJeanEmail() && AUTH.seeded !== true) saveImportCode();
+  if (isJeanEmail() && (AUTH.seeded !== true || repair)) saveImportCode();
   if (isJeanEmail() && !AUTH.emailVerified) {
     f.error = f.code
       ? "Código guardado neste aparelho. Confirme seu e-mail para concluir — depois toque em Trazer dados de novo."
@@ -2575,7 +2640,7 @@ function importSeed(code) {
     f.error = "A importação de dados é só para a conta do Jean.";
     f.msg = ""; render(); return Promise.resolve(false);
   }
-  if (AUTH.seeded === true) {
+  if (AUTH.seeded === true && !repair) {
     clearImportCode();
     f.error = "Estes dados já foram importados nesta conta.";
     f.msg = ""; render(); return Promise.resolve(false);
@@ -2583,29 +2648,71 @@ function importSeed(code) {
   if (!f.code) { f.error = "Escreva o código de importação."; render(); return Promise.resolve(false); }
   f.busy = true; f.error = ""; f.msg = ""; render();
   return decryptSeed(f.code).then(function (seed) {
-    if (!seed || !Array.isArray(seed.transactions) || !Array.isArray(seed.days) || !Array.isArray(seed.goals)) {
-      throw new Error("pacote inválido");
+    if (!seed || !Array.isArray(seed.transactions) || !Array.isArray(seed.days) || !Array.isArray(seed.goals) ||
+        (!seed.transactions.length && !seed.days.length && !seed.goals.length)) {
+      f.busy = false;
+      f.error = "O pacote de dados veio vazio. Nada foi marcado como trazido — tente de novo.";
+      render();
+      return false;
     }
-    var txIds = {}; DB.txs.forEach(function (t) { txIds[t.id] = true; });
-    var addedTx = 0;
-    seed.transactions.forEach(function (t) { if (!txIds[t.id]) { DB.txs.push(t); addedTx++; } });
-    var dayDates = {}; DB.days.forEach(function (d) { dayDates[d.date] = true; });
-    var addedDays = 0;
-    seed.days.forEach(function (d) { if (!dayDates[d.date]) { DB.days.push(d); addedDays++; } });
-    var goalIds = {}; DB.goals.forEach(function (g) { goalIds[g.id] = true; });
-    var addedGoals = 0;
-    seed.goals.forEach(function (g) { if (!goalIds[g.id]) { DB.goals.push(g); addedGoals++; } });
-    AUTH.seeded = true;
+    /* Merge sem duplicar e preservando registos mais novos do Jean:
+       se o registo local difere do seed, grava-se a versao local. */
+    var txById = {}; DB.txs.forEach(function (t) { txById[t.id] = t; });
+    seed.transactions.forEach(function (t) {
+      var local = txById[t.id];
+      if (!local) { DB.txs.push(t); local = t; }
+      enqueue({ method: "PATCH", path: userPath() + "/transactions/" + encodeURIComponent(t.id),
+        fields: fieldsFor("transactions", local) });
+    });
+    var dayByDate = {}; DB.days.forEach(function (d) { dayByDate[d.date] = d; });
+    seed.days.forEach(function (d) {
+      var local = dayByDate[d.date];
+      if (!local) { d.id = d.date; DB.days.push(d); local = d; }
+      enqueue({ method: "PATCH", path: userPath() + "/days/" + encodeURIComponent(d.date),
+        fields: fieldsFor("days", local) });
+    });
+    var goalById = {}; DB.goals.forEach(function (g) { goalById[g.id] = g; });
+    seed.goals.forEach(function (g) {
+      var local = goalById[g.id];
+      if (!local) { DB.goals.push(g); local = g; }
+      enqueue({ method: "PATCH", path: userPath() + "/goals/" + encodeURIComponent(g.id),
+        fields: fieldsFor("goals", local) });
+    });
+    /* A flag seeded vai POR ULTIMO: so chega ao servidor depois de
+       todos os registos confirmados. Sucesso so apos o flush. */
     enqueue({ method: "PATCH", path: userPath() + "/meta/state", fields: { seeded: true } });
-    persist();
-    f.busy = false; clearImportCode();
-    var saldo = DB.txs.reduce(function (a, t) { return a + (t.type === "income" ? t.amount_cents : -t.amount_cents); }, 0);
-    f.msg = "Dados trazidos: " + addedTx + " lançamentos, " + addedDays + " dias de venda, " +
-      addedGoals + (addedGoals === 1 ? " meta" : " metas") + ". Saldo " + money(saldo) + ". Bem-vindo de volta!";
-    S.notice = f.msg;
-    showToast("Dados trazidos com sucesso");
-    render();
-    return true;
+    SNAP = snapshotOf();
+    saveCache();
+    return flushQueue().then(function (result) {
+      if (!result.ok) {
+        f.busy = false;
+        f.error = "Não deu para concluir agora: " + result.remaining +
+          " alteração(ões) ficaram pendentes neste aparelho e serão enviadas ao reconectar. " +
+          "Confira a internet e toque em Trazer dados de novo ou Sincronizar agora.";
+        f.msg = ""; render();
+        return false;
+      }
+      AUTH.seeded = true;
+      return loadRemoteData().then(function () { return true; })
+        .catch(function () { return false; })
+        .then(function (reloaded) {
+          f.busy = false;
+          if (reloaded && needsSeedRepair()) {
+            f.error = "As escritas foram confirmadas, mas o servidor ainda devolveu poucos registos (" +
+              countsLabel() + "). Toque em Sincronizar agora e, se continuar, traga os dados de novo.";
+            f.msg = ""; render();
+            return false;
+          }
+          clearImportCode();
+          var saldo = totals().balance;
+          f.msg = (repair ? "Dados reparados: " : "Dados trazidos: ") + countsLabel() +
+            ". Saldo " + money(saldo) + ". Bem-vindo de volta!";
+          S.notice = f.msg;
+          showToast(repair ? "Dados reparados com sucesso" : "Dados trazidos com sucesso");
+          render();
+          return true;
+        });
+    });
   }).catch(function () {
     f.busy = false;
     f.error = "Código de importação incorreto. Confira e tente de novo.";
@@ -2615,15 +2722,19 @@ function importSeed(code) {
 }
 function importCardHtml() {
   if (!isJeanEmail()) return "";
-  if (AUTH.seeded === true) { clearImportCode(); return ""; }
+  var repair = needsSeedRepair();
+  if (AUTH.seeded === true && !repair) { clearImportCode(); return ""; }
   restoreImportCode();
   var f = AUTH.importForm;
   var verified = AUTH.emailVerified === true;
   var html = '<section class="import-card anim-card" aria-label="Trazer meus dados">' +
     '<span class="import-ic" aria-hidden="true">' + icon("download", 20, 2.2) + "</span>" +
     "<h3>Trazer meus dados</h3>" +
-    "<p>Traga seus lançamentos, dias de venda e metas do app anterior para esta conta. " +
-    "Cole o código de importação — só dá para trazer uma vez.</p>";
+    (repair
+      ? "<p>Seus dados constam como trazidos, mas faltam registos nesta conta (" + countsLabel() +
+        "). Cole o mesmo código para reparar — nada é duplicado.</p>"
+      : "<p>Traga seus lançamentos, dias de venda e metas do app anterior para esta conta. " +
+        "Cole o código de importação.</p>");
   if (!verified) {
     html += '<p class="import-verify-note">Confirme seu e-mail para concluir</p>';
   }
@@ -2634,7 +2745,7 @@ function importCardHtml() {
     (f.error ? '<p class="form-error" role="alert">' + esc(f.error) + "</p>" : "") +
     (f.msg ? '<p class="form-ok" role="status">' + esc(f.msg) + "</p>" : "") +
     '<button type="submit" class="submit-btn bord-soft"' + (f.busy ? " disabled" : "") + ">" +
-    (f.busy ? "Trazendo seus dados…" : "Trazer dados") + "</button></form>";
+    (f.busy ? "Trazendo seus dados…" : repair ? "Trazer dados de novo" : "Trazer dados") + "</button></form>";
   if (!verified) {
     html += '<button type="button" class="wide-btn" data-act="verify-email">Enviar e-mail de confirmação</button>' +
       '<button type="button" class="wide-btn" data-act="verify-refresh">Já confirmei, atualizar</button>';
@@ -2868,9 +2979,11 @@ function screenAjustes() {
       return '<button type="button" class="' + (on ? "on" : "bord-soft") + '" data-act="chart-model" data-value="' + m[0] +
         '" aria-pressed="' + on + '">' + m[1] + "</button>";
     }).join("") + "</div></div>";
-  if (isJeanEmail() && AUTH.seeded !== true) html += importCardHtml();
+  html += jeanDiagnosticsHtml();
+  if (isJeanEmail() && (AUTH.seeded !== true || needsSeedRepair())) html += importCardHtml();
   else if (isJeanEmail() && AUTH.seeded === true) {
-    html += '<p class="form-ok" role="status" style="margin-top:14px">Seus dados já foram trazidos para esta conta.</p>';
+    html += '<p class="form-ok" role="status" style="margin-top:14px">Seus dados já foram trazidos para esta conta (' +
+      countsLabel() + ").</p>";
   }
   html += dadosCardHtml();
   html += '<button type="button" class="wide-btn" data-act="logout">' + icon("logout", 16, 2) + " Sair da conta</button>" +
@@ -2909,7 +3022,7 @@ function reallyLogout() {
   AUTH.profile = null; AUTH.seeded = null; AUTH.verifyNotice = ""; AUTH.subscription = null;
   AUTH.adminSubs = null; AUTH.adminProfiles = null; AUTH.adminQuery = ""; AUTH.adminMsg = ""; AUTH.adminError = "";
   AUTH.pausedMsg = ""; AUTH.pausedError = "";
-  AUTH.queue = []; AUTH.sync = "idle";
+  AUTH.queue = []; AUTH.sync = "idle"; AUTH.lastSync = null; AUTH.flushPromise = null; AUTH.processing = false;
   AUTH.importForm = { code: "", error: "", msg: "", busy: false };
   DB = emptyDB(); SNAP = null;
   AUTH.form = { mode: "entrar", name: "", email: "", password: "", error: "", msg: "", busy: false };
@@ -3001,7 +3114,7 @@ function submitDeleteAccount() {
     .then(function () {
       lsSet("fin-cache-" + uid, null); lsSet("fin-queue-" + uid, null); lsSet("fin-import-code-" + uid, null); lsSet("fin-session", null);
       AUTH.uid = null; AUTH.idToken = null; AUTH.refreshToken = null; AUTH.email = ""; AUTH.name = "";
-      AUTH.profile = null; AUTH.seeded = null; AUTH.subscription = null; AUTH.queue = [];
+      AUTH.profile = null; AUTH.seeded = null; AUTH.subscription = null; AUTH.queue = []; AUTH.lastSync = null; AUTH.flushPromise = null; AUTH.processing = false;
       DB = emptyDB(); SNAP = null; S.sheet = null; S.tab = "inicio";
       AUTH.form = { mode: "entrar", name: "", email: "", password: "", error: "", msg: "Conta e dados excluídos.", busy: false };
       AUTH.state = "auth"; render();
@@ -3050,16 +3163,25 @@ function handleCloudAct(act, el) {
   if (act === "admin-deactivate") { adminDeactivate(el.getAttribute("data-uid")); return true; }
   if (act === "sync-now") {
     AUTH.sync = "syncing"; render();
-    var done = function () {
-      if (!AUTH.queue.length) { AUTH.sync = "idle"; S.notice = "Sincronizado."; }
-      else { AUTH.sync = "offline"; S.notice = "Sem conexão agora. Suas alterações ficam guardadas neste aparelho."; }
-      render();
-    };
     ensureSubscription().then(function () {
       if (!accessActive()) { loadAccount(); return null; }
-      if (AUTH.queue.length) return processQueueAndRefresh().then(done).catch(done);
-      return loadRemoteData().then(done).catch(done);
-    }).catch(done);
+      return processQueueAndRefresh();
+    }).then(function (result) {
+      if (!result) return;
+      if (result.ok) {
+        AUTH.sync = "idle";
+        S.notice = "Sincronizado: " + countsLabel() + ". Saldo " + money(totals().balance) + "." +
+          (needsSeedRepair() ? " Faltam registos — use Trazer meus dados para reparar com o código." : "");
+      } else {
+        S.notice = "Não deu para sincronizar tudo agora: " + AUTH.queue.length +
+          " alteração(ões) pendente(s) neste aparelho. " + lastSyncLabel() + ".";
+      }
+      render();
+    }).catch(function (e) {
+      AUTH.sync = "offline";
+      S.notice = "Sem conexão agora. Suas alterações ficam guardadas neste aparelho. " + friendlyError(e);
+      render();
+    });
     return true;
   }
   if (act === "verify-email") {
