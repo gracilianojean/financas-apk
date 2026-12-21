@@ -393,6 +393,19 @@
   .admin-acts button.accent { background:var(--accent); color:var(--on-accent); }
   .admin-acts button.danger { background:var(--danger-bg); color:var(--danger-text); }
   @media (prefers-reduced-motion: reduce) { .bar-row .fill { transition:none; } }
+
+  /* Download do APK no topo (só no site) */
+  .dl-top { position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 40; margin-bottom: 18px; animation: dl-enter .6s cubic-bezier(.34,1.4,.64,1) backwards; }
+  .dl-pill { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 999px; background: var(--accent); color: var(--on-accent); border: 2px solid var(--border-strong); box-shadow: 3px 3px 0 var(--shadow-hard); font-size: 14px; font-weight: 800; letter-spacing: -.01em; text-decoration: none; animation: dl-pulse 2.6s ease-in-out infinite; transition: transform .15s ease; -webkit-tap-highlight-color: transparent; }
+  .dl-pill:active { transform: scale(.97); }
+  .dl-pill::after { content: ""; position: absolute; top: 0; bottom: 0; width: 42px; left: -70px; background: rgba(255,255,255,.38); transform: skewX(-22deg); animation: dl-shine 3.4s ease-in-out infinite; pointer-events: none; }
+  [data-theme="claro"] .dl-pill::after { background: rgba(255,255,255,.55); }
+  .dl-ic { display: flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--on-accent); color: var(--accent); animation: dl-bounce 1.8s ease-in-out infinite; }
+  .dl-pill .dl-free { border-radius: 999px; background: var(--on-accent); color: var(--accent); padding: 2px 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+  @keyframes dl-enter { 0% { opacity: 0; transform: translateY(-18px) scale(.96); } 60% { opacity: 1; transform: translateY(2px) scale(1.01); } 100% { opacity: 1; transform: none; } }
+  @keyframes dl-bounce { 0%,100% { transform: translateY(-1.5px); } 50% { transform: translateY(2px); } }
+  @keyframes dl-pulse { 0%,100% { box-shadow: 3px 3px 0 var(--shadow-hard), 0 0 0 0 var(--shadow-hard); } 50% { box-shadow: 3px 3px 0 var(--shadow-hard), 0 0 0 7px transparent; } }
+  @keyframes dl-shine { 0%,55% { left: -70px; } 85%,100% { left: calc(100% + 30px); } }
 </style>
 </head>
 <body>
@@ -406,6 +419,7 @@
 
 /* ---------- ícones (SVG próprio, traço) ---------- */
 var ICONS = {
+  download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/>',
   arrowDownLeft: '<path d="M17 7 7 17"/><path d="M16 17H7V8"/>',
   arrowUpRight: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
   book: '<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/>',
@@ -452,6 +466,20 @@ function icon(name, size, sw) {
 var INCOME_CATS = ["Pix recebido", "Salário", "Vendas de e-books", "Projetos", "Freelance", "Transferência recebida", "Investimentos", "Outros"];
 var EXPENSE_CATS = ["Moradia", "Alimentação", "Transporte", "Contas e serviços", "Saúde", "Educação", "Lazer", "Compras", "Outros"];
 var PROJECT_CATS = ["Projetos", "Freelance"];
+/* E-books/projetos são só da conta do Jean (e-mail verificado).
+   Outras contas não veem chips, aba, categorias nem totais disso. */
+var JEAN_ONLY_CATS = ["Vendas de e-books", "Projetos", "Freelance"];
+function isJeanOnlyCat(cat) {
+  return JEAN_ONLY_CATS.some(function (c) {
+    return c.toLowerCase() === String(cat || "").trim().toLowerCase();
+  });
+}
+function incomeCats() {
+  return isAdmin() ? INCOME_CATS : INCOME_CATS.filter(function (c) { return !isJeanOnlyCat(c); });
+}
+function visibleTxs() {
+  return isAdmin() ? DB.txs : DB.txs.filter(function (tx) { return !isJeanOnlyCat(tx.category); });
+}
 var CATEGORY_META = {
   "pix recebido": ["zap", "#2AF5C8", "#047857"],
   "salário": ["briefcase", "#2AF5C8", "#4d7c0f"],
@@ -566,7 +594,7 @@ var S = {
 };
 function claro() { return S.theme === "claro"; }
 function sortedTxs() {
-  return DB.txs.slice().sort(function (a, b) {
+  return visibleTxs().slice().sort(function (a, b) {
     if (a.date !== b.date) return a.date < b.date ? 1 : -1;
     return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
   });
@@ -580,7 +608,7 @@ function fmtSigned(tx) { return S.hidden ? "••••" : (tx.type === "income
 function totals() {
   var balance = 0, monthIn = 0, monthOut = 0, prevIn = 0, prevOut = 0;
   var prevKey = monthKeyOffset(S.month, -1);
-  DB.txs.forEach(function (tx) {
+  visibleTxs().forEach(function (tx) {
     balance += tx.type === "income" ? tx.amount_cents : -tx.amount_cents;
     if (tx.date.indexOf(S.month) === 0) { if (tx.type === "income") monthIn += tx.amount_cents; else monthOut += tx.amount_cents; }
     else if (tx.date.indexOf(prevKey) === 0) { if (tx.type === "income") prevIn += tx.amount_cents; else prevOut += tx.amount_cents; }
@@ -682,7 +710,7 @@ function axisLabel(cents) {
 }
 function balancePoints() {
   var byMonth = {};
-  DB.txs.forEach(function (tx) {
+  visibleTxs().forEach(function (tx) {
     var key = tx.date.slice(0, 7);
     if (!byMonth[key]) byMonth[key] = { entradas: 0, saidas: 0 };
     if (tx.type === "income") byMonth[key].entradas += tx.amount_cents;
@@ -896,7 +924,7 @@ function chartPalette() {
 }
 function periodTxs() {
   var prefix = S.chartPeriod === "ano" ? S.month.slice(0, 4) : S.month;
-  return DB.txs.filter(function (tx) { return tx.date.indexOf(prefix) === 0; });
+  return visibleTxs().filter(function (tx) { return tx.date.indexOf(prefix) === 0; });
 }
 function categorySlices(txs) {
   var by = {};
@@ -1139,25 +1167,28 @@ function screenInicio() {
     '<button type="button" class="theme-btn bord-soft anim-pop" data-act="go" data-tab="ajustes" aria-label="Ajustes da conta">' + icon("settings", 20, 1.8) + "</button>" +
     themeToggle() + "</div></header>";
 
+  var mainChips = [
+    { icon: "arrowDownLeft", label: "Entrada", do: "add-tx", arg: "income" },
+    { icon: "arrowUpRight", label: "Saída", do: "add-tx", arg: "expense" }
+  ];
+  if (isAdmin()) mainChips.push({ icon: "folder", label: "Projetos", do: "go-vendas", arg: "projetos" });
+  mainChips.push({ icon: "target", label: "Metas", do: "go", arg: "metas" });
   html += '<div class="anim-rise-blur" style="margin-top:20px;animation-delay:110ms">' +
-    actionChips("main", "Ações rápidas", [
-      { icon: "arrowDownLeft", label: "Entrada", do: "add-tx", arg: "income" },
-      { icon: "arrowUpRight", label: "Saída", do: "add-tx", arg: "expense" },
-      { icon: "folder", label: "Projetos", do: "go-vendas", arg: "projetos" },
-      { icon: "target", label: "Metas", do: "go", arg: "metas" }
-    ]) + "</div>";
+    actionChips("main", "Ações rápidas", mainChips) + "</div>";
 
   html += balanceChart();
   html += trialNoteHtml();
   html += importCardHtml();
   html += '<p class="insight anim-rise-blur" style="animation-delay:200ms">' + esc(insight) + "</p>";
 
-  html += '<div class="combined-line anim-card"><p class="num">Projetos + E-books · <span class="val">' +
-    esc(fmt(projRev + ebookRev)) + "</span> no mês</p>" +
-    actionChips("combined", "E-books e projetos", [
-      { icon: "book", label: "E-books · " + fmt(ebookRev), do: "go-vendas", arg: "ebooks" },
-      { icon: "folder", label: "Projetos · " + fmt(projRev), do: "go-vendas", arg: "projetos" }
-    ]) + "</div>";
+  if (isAdmin()) {
+    html += '<div class="combined-line anim-card"><p class="num">Projetos + E-books · <span class="val">' +
+      esc(fmt(projRev + ebookRev)) + "</span> no mês</p>" +
+      actionChips("combined", "E-books e projetos", [
+        { icon: "book", label: "E-books · " + fmt(ebookRev), do: "go-vendas", arg: "ebooks" },
+        { icon: "folder", label: "Projetos · " + fmt(projRev), do: "go-vendas", arg: "projetos" }
+      ]) + "</div>";
+  }
 
   html += '<section class="section" aria-label="Transações recentes"><div class="section-head">' +
     "<h2>" + splitText("Transações recentes") + "</h2>" +
@@ -1415,11 +1446,11 @@ function sheetHtml(title, inner) {
 }
 function txSheetHtml(f) {
   var editing = f.editingId != null;
-  var cats = f.type === "income" ? INCOME_CATS : EXPENSE_CATS;
+  var cats = f.type === "income" ? incomeCats() : EXPENSE_CATS;
   var chosen = f.custom.trim() || f.category;
-  var isEbookCat = f.type === "income" && chosen === "Vendas de e-books";
-  var wasEbook = editing && f.origType === "income" && f.origCategory === "Vendas de e-books";
-  var isProjectCat = f.type === "income" && PROJECT_CATS.indexOf(chosen) >= 0;
+  var isEbookCat = isAdmin() && f.type === "income" && chosen === "Vendas de e-books";
+  var wasEbook = isAdmin() && editing && f.origType === "income" && f.origCategory === "Vendas de e-books";
+  var isProjectCat = isAdmin() && f.type === "income" && PROJECT_CATS.indexOf(chosen) >= 0;
 
   var typeSeg = [["income", "Entrada", "arrowDownLeft"], ["expense", "Saída", "arrowUpRight"]].map(function (t) {
     var on = f.type === t[0];
@@ -1441,7 +1472,7 @@ function txSheetHtml(f) {
     '" inputmode="decimal" placeholder="0,00" aria-label="Valor em reais"' + (!editing && !f.preset ? " autofocus" : "") + "></div>" +
     '<div class="field"><label class="flabel" for="tx-description">Descrição</label>' +
     '<input class="finput" id="tx-description" data-field="description" value="' + esc(f.description) +
-    '" placeholder="' + (f.preset ? "Ex.: Site da padaria, logo da cafeteria…" : f.type === "income" ? "Ex.: Venda de e-book" : "Ex.: Aluguel, mercado, internet…") +
+    '" placeholder="' + (f.preset && isAdmin() ? "Ex.: Site da padaria, logo da cafeteria…" : f.type === "income" ? "Ex.: Salário, Pix recebido…" : "Ex.: Aluguel, mercado, internet…") +
     '" aria-label="Descrição" maxlength="120"></div>' +
     '<div class="field"><span class="flabel">Categoria</span><div class="cat-chips">' + catChips + "</div>" +
     '<input class="finput" style="margin-top:12px" data-field="custom" value="' + esc(f.custom) +
@@ -1466,7 +1497,7 @@ function txSheetHtml(f) {
       (f.alsoDay ? " checked" : "") + '><span><strong>Ajustar também o dia de vendas de e-books</strong>' +
       '<span class="dim">Marcado, mudar a categoria, o valor ou a data move o valor na parte de e-books e no total combinado, sem contar duas vezes. Desmarque se o dia já estiver certo.</span></span></label>';
   }
-  if (f.type === "income") {
+  if (f.type === "income" && isAdmin()) {
     var shortcuts = [
       ["Deslumbres · R$ 20", "ebook20"], ["Poesia · R$ 25", "ebook25"],
       ["Os dois · R$ 35", "ebook35"], ["Projeto", "project"]
@@ -1645,14 +1676,36 @@ function copyText(text, label) {
 }
 var SNAP = null;
 var COLS = [["transactions", "txs"], ["days", "days"], ["goals", "goals"]];
+function activeCols() {
+  return isAdmin() ? COLS : COLS.filter(function (c) { return c[0] !== "days"; });
+}
+function sanitizeQueue() {
+  if (isAdmin()) return;
+  AUTH.queue = AUTH.queue.filter(function (op) {
+    if (/\/days\//.test(op.path || "")) return false;
+    if (/\/transactions\//.test(op.path || "") && op.fields && isJeanOnlyCat(op.fields.category)) return false;
+    return true;
+  });
+}
+function resetViewState() {
+  S.tab = "inicio"; S.vendasTab = "ebooks"; S.sheet = null; S.confirm = null;
+  S.notice = ""; S.txQuery = ""; S.txFilter = "todas";
+  S.dayFilter = "todos"; S.daySearch = ""; S.chipsActive = {};
+  S.chartSel = null; S.pieSel = null; S.highlightTxId = null;
+  S.deletingTxId = null; S.highlightGoalId = null;
+  AUTH.adminSubs = null; AUTH.adminProfiles = null;
+  AUTH.adminQuery = ""; AUTH.adminMsg = ""; AUTH.adminError = "";
+  AUTH.importForm = { code: "", error: "", msg: "", busy: false };
+}
 function inApk() {
   try { return /FinancasApp/i.test(navigator.userAgent || "") || window.__FINANCAS_APK__ === true; }
   catch (e) { return false; }
 }
-function downloadBtn(cls) {
+function downloadTopBar() {
   if (inApk()) return "";
-  return '<a class="' + (cls || "wide-btn accent") + '" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none" href="https://gracilianojean.github.io/financas-apk/financas.apk" download>' +
-    icon("arrowDownLeft", 18, 2.2) + "Baixar o app (Android) — grátis</a>";
+  return '<div class="dl-top"><a class="dl-pill" href="https://gracilianojean.github.io/financas-apk/financas.apk" download aria-label="Baixar o app Android grátis">' +
+    '<span class="dl-ic">' + icon("download", 16, 2.4) + '</span>' +
+    '<span>Baixar o app (Android)</span><span class="dl-free">grátis</span></a></div>';
 }
 function firstName() {
   var n = (AUTH.profile && AUTH.profile.name) || AUTH.name || "";
@@ -1679,6 +1732,7 @@ function loadCache() {
   AUTH.queue = lsGet(queueKey()) || [];
   if (!c) return false;
   if (c.db && Array.isArray(c.db.txs)) DB = c.db;
+  if (!isJeanEmail()) DB.days = [];
   SNAP = c.snap || null;
   AUTH.profile = c.profile || AUTH.profile;
   if (c.subscription) AUTH.subscription = c.subscription;
@@ -1862,7 +1916,7 @@ function fieldsFor(col, item) {
 }
 function snapshotOf() {
   var snap = { settings: JSON.stringify(settingsObj()) };
-  COLS.forEach(function (c) {
+  activeCols().forEach(function (c) {
     snap[c[0]] = {};
     DB[c[1]].forEach(function (item) { snap[c[0]][item.id] = JSON.stringify(fieldsFor(c[0], item)); });
   });
@@ -1877,8 +1931,9 @@ function persist() {
   try { window.localStorage.setItem("fin-theme", S.theme); } catch (e) {}
   if (!AUTH.uid) return;
   if (!SNAP) SNAP = { settings: "", transactions: {}, days: {}, goals: {} };
+  sanitizeQueue();
   var now = snapshotOf();
-  COLS.forEach(function (c) {
+  activeCols().forEach(function (c) {
     var before = SNAP[c[0]] || {}, after = now[c[0]] || {};
     Object.keys(after).forEach(function (id) {
       if (before[id] !== after[id]) {
@@ -1898,6 +1953,7 @@ function persist() {
   processQueue();
 }
 function processQueue() {
+  sanitizeQueue();
   if (AUTH.processing || !AUTH.uid || !AUTH.queue.length) { updateSyncBadge(); return; }
   AUTH.processing = true;
   AUTH.sync = "syncing"; updateSyncBadge();
@@ -1997,7 +2053,7 @@ function screenPaused() {
     (AUTH.pausedBusy ? "Verificando…" : "Já fui ativado(a) — verificar") + "</button>" +
     '<button type="button" class="wide-btn" data-act="logout">Sair da conta</button>' +
     '<button type="button" class="wide-btn danger" data-act="delete-account-open">Excluir conta e dados</button>' +
-    "</section>" + downloadBtn("wide-btn accent") +
+    "</section>" +
     '<p class="auth-sub" style="font-size:12px;text-align:center;margin-top:10px">O app Android é grátis. O acesso custa R$ 10/mês depois dos 7 dias grátis.</p></div>';
   return html;
 }
@@ -2129,11 +2185,13 @@ function adminPanelHtml() {
 
 /* ----- carregar conta ----- */
 function loadRemoteData() {
-  var jobs = COLS.map(function (c) { return listDocs(userPath() + "/" + c[0]); });
+  var cols = activeCols();
+  if (!isAdmin()) DB.days = [];
+  var jobs = cols.map(function (c) { return listDocs(userPath() + "/" + c[0]); });
   jobs.push(getDoc(userPath() + "/settings/app").catch(function () { return null; }));
   jobs.push(getDoc(userPath() + "/meta/state").catch(function () { return null; }));
   return Promise.all(jobs).then(function (res) {
-    COLS.forEach(function (c, idx) {
+    cols.forEach(function (c, idx) {
       DB[c[1]] = res[idx].map(function (d) {
         var item = {}; Object.keys(d).forEach(function (k) { if (k !== "_docId") item[k] = d[k]; });
         item.id = d._docId;
@@ -2143,13 +2201,13 @@ function loadRemoteData() {
         return item;
       });
     });
-    var settings = res[3];
+    var settings = res[cols.length];
     if (settings) {
       if (settings.theme) { S.theme = settings.theme === "claro" ? "claro" : "escuro"; DB.theme = S.theme; }
       if (settings.chartModel) S.chartModel = settings.chartModel;
       if (settings.chartPeriod) S.chartPeriod = settings.chartPeriod;
     }
-    var meta = res[4];
+    var meta = res[cols.length + 1];
     if (meta && typeof meta.seeded === "boolean") AUTH.seeded = meta.seeded;
     SNAP = snapshotOf();
     AUTH.sync = AUTH.queue.length ? AUTH.sync : "idle";
@@ -2166,6 +2224,9 @@ function loadAccount() {
   AUTH.state = "boot"; render();
   var hadCache = loadCache();
   return lookupUser().then(function () {
+    if (AUTH.viewUid !== AUTH.uid) { resetViewState(); AUTH.viewUid = AUTH.uid; }
+    if (!isAdmin()) { DB.days = []; sanitizeQueue(); }
+    if (S.tab === "vendas" && !isAdmin()) S.tab = "inicio";
     return ensureSubscription();
   }).then(function () {
     if (!accessActive()) {
@@ -2272,7 +2333,7 @@ function decryptSeed(code) {
 }
 function importSeed(code) {
   var f = AUTH.importForm;
-  if (!isJeanEmail()) {
+  if (!isAdmin()) {
     f.error = "A importação de dados é só para a conta do Jean.";
     f.msg = ""; render(); return Promise.resolve(false);
   }
@@ -2308,7 +2369,7 @@ function importSeed(code) {
   });
 }
 function importCardHtml() {
-  if (!isJeanEmail()) return "";
+  if (!isAdmin()) return "";
   if (AUTH.seeded === true) return "";
   if (DB.txs.length || DB.days.length || DB.goals.length) return "";
   var f = AUTH.importForm;
@@ -2358,7 +2419,7 @@ function screenAuth() {
   } else {
     html += '<p class="auth-sub" style="font-size:13px;margin-top:14px">Ao criar a conta, começam seus <b>7 dias grátis</b> e enviamos um e-mail de confirmação. Depois são R$ 10/mês via Pix, sem renovação automática. Seus dados ficam só na sua conta.</p>';
   }
-  html += "</section>" + downloadBtn("wide-btn accent") +
+  html += "</section>" +
     '<p class="auth-sub" style="font-size:12px;text-align:center;margin-top:10px">O app Android é grátis para baixar. Entre com a mesma conta do site: 7 dias grátis, depois R$ 10/mês.</p></div>';
   return html;
 }
@@ -2399,7 +2460,7 @@ function screenAjustes() {
       return '<button type="button" class="' + (on ? "on" : "bord-soft") + '" data-act="chart-model" data-value="' + m[0] +
         '" aria-pressed="' + on + '">' + m[1] + "</button>";
     }).join("") + "</div></div>";
-  if (isJeanEmail() && AUTH.seeded !== true) {
+  if (isAdmin() && AUTH.seeded !== true) {
     var imp = AUTH.importForm;
     html += '<div style="margin-top:18px"><h3 style="font-size:15px;font-weight:800">Importar meus dados</h3>' +
       '<p style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--dim)">Traga lançamentos, dias de venda e metas do app anterior com o código de importação. Só dá para importar uma vez.</p>' +
@@ -2411,7 +2472,6 @@ function screenAjustes() {
       '<button type="submit" class="wide-btn accent"' + (imp.busy ? " disabled" : "") + ">" +
       (imp.busy ? "Importando…" : "Importar meus dados") + "</button></form></div>";
   }
-  html += downloadBtn("wide-btn");
   html += '<button type="button" class="wide-btn" data-act="logout">' + icon("logout", 16, 2) + " Sair da conta</button>" +
     '<button type="button" class="wide-btn danger" data-act="delete-account-open">Excluir conta e dados</button></section>';
   html += adminPanelHtml();
@@ -2420,7 +2480,8 @@ function screenAjustes() {
 function deleteAccountSheetHtml(f) {
   return sheetHtml("Excluir conta e dados",
     '<form data-form="delete-account" novalidate>' +
-    '<p class="confirm-body">Isto apaga <b>para sempre</b> sua conta, lançamentos, metas e dias de venda, no site e no app. Não tem volta.</p>' +
+    '<p class="confirm-body">Isto apaga <b>para sempre</b> sua conta, lançamentos e metas' +
+    (isAdmin() ? " e dias de venda" : "") + ', no site e no app. Não tem volta.</p>' +
     '<div class="field"><label class="flabel" for="del-pass">Confirme sua senha</label>' +
     '<input class="finput" id="del-pass" type="password" data-cloud-field="delPassword" value="' + esc(f.password || "") + '" autocomplete="current-password"></div>' +
     '<div class="field"><label class="flabel" for="del-word">Escreva EXCLUIR para confirmar</label>' +
@@ -2451,7 +2512,8 @@ function reallyLogout() {
   AUTH.importForm = { code: "", error: "", msg: "", busy: false };
   DB = emptyDB(); SNAP = null;
   AUTH.form = { mode: "entrar", name: "", email: "", password: "", error: "", msg: "", busy: false };
-  S.tab = "inicio"; S.sheet = null; S.notice = "";
+  AUTH.viewUid = null; AUTH.emailVerified = false;
+  resetViewState();
   AUTH.state = "auth"; render();
 }
 function submitAuth() {
@@ -2516,12 +2578,13 @@ function submitDeleteAccount() {
   postJson(authUrl("signInWithPassword"), { email: email, password: f.password, returnSecureToken: true })
     .then(function (d) { setSession(d, email); })
     .then(function () {
-      var jobs = COLS.map(function (c) {
+      var cols = activeCols();
+      var jobs = cols.map(function (c) {
         return listDocs(userPath() + "/" + c[0]).catch(function () { return []; });
       });
       return Promise.all(jobs).then(function (res) {
         var deletes = [];
-        COLS.forEach(function (c, i) {
+        cols.forEach(function (c, i) {
           res[i].forEach(function (d) {
             deletes.push(fsFetch("DELETE", userPath() + "/" + c[0] + "/" + encodeURIComponent(d._docId)));
           });
@@ -2640,10 +2703,11 @@ function render() {
   else if (AUTH.state === "paused") screen = screenPaused();
   else screen = S.tab === "inicio" ? screenInicio()
     : S.tab === "lancamentos" ? screenLancamentos()
-    : S.tab === "vendas" ? screenVendas()
+    : S.tab === "vendas" && isAdmin() ? screenVendas()
     : S.tab === "ajustes" ? screenAjustes() : screenMetas();
   var notice = S.notice ? '<p class="notice anim-notice" role="status">' + esc(S.notice) + "</p>" : "";
   document.getElementById("root").innerHTML =
+    downloadTopBar() +
     '<div class="' + (screenKey !== lastScreenKey ? "anim-screen" : "") + '">' + screen + notice + "</div>";
   lastScreenKey = screenKey;
   renderSheet();
@@ -2765,6 +2829,9 @@ function saveTx(f) {
     category: f.custom.trim() || f.category || "Outros", date: f.date,
     notes: f.notes.trim(), updated_at: new Date().toISOString()
   };
+  if (!isAdmin() && isJeanOnlyCat(payload.category)) {
+    f.error = "Escolha outra categoria para este lançamento."; renderSheet(); return;
+  }
   var highlightId;
   if (f.editingId != null) {
     var tx = DB.txs.filter(function (t) { return t.id === f.editingId; })[0];
@@ -2776,7 +2843,7 @@ function saveTx(f) {
     tx.description = payload.description; tx.category = payload.category;
     tx.date = payload.date; tx.notes = payload.notes; tx.updated_at = payload.updated_at;
     // Mover entre partes sem contar duas vezes.
-    if (f.alsoDay && (wasEbook || isEbook)) {
+    if (isAdmin() && f.alsoDay && (wasEbook || isEbook)) {
       if (wasEbook && isEbook && oldDate === payload.date) adjustDay(payload.date, payload.amount_cents - oldAmount, 0);
       else {
         if (wasEbook) adjustDay(oldDate, -oldAmount, -1);
@@ -2790,7 +2857,7 @@ function saveTx(f) {
       category: payload.category, amount_cents: payload.amount_cents, date: payload.date, notes: payload.notes,
       updated_at: payload.updated_at };
     DB.txs.push(created);
-    if (payload.type === "income" && payload.category === "Vendas de e-books" && f.alsoDay) {
+    if (isAdmin() && payload.type === "income" && payload.category === "Vendas de e-books" && f.alsoDay) {
       adjustDay(payload.date, payload.amount_cents, 1);
     }
     highlightId = created.id;
@@ -2803,6 +2870,7 @@ function saveTx(f) {
   setTimeout(function () { S.highlightTxId = null; }, 2200);
 }
 function saveDay(f) {
+  if (!isAdmin()) { S.sheet = null; render(); return; }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) { f.error = "Escolha a data do dia."; renderSheet(); return; }
   var msg = Number(f.messages), sal = Number(f.sales);
   if (f.messages.trim() === "" || !Number.isInteger(msg) || msg < 0) {
@@ -2851,10 +2919,12 @@ function saveGoal(f) {
   setTimeout(function () { S.highlightGoalId = null; }, 2200);
 }
 function goTab(tab) {
+  if (tab === "vendas" && !isAdmin()) tab = "inicio";
   S.tab = tab; window.scrollTo({ top: 0 }); render();
   if (tab === "ajustes" && isAdmin() && AUTH.adminSubs === null) loadAdmin();
 }
 function openTxAdd(type, preset) {
+  if (preset && !isAdmin() && isJeanOnlyCat(preset.category)) preset = null;
   S.sheet = { kind: "tx", editingId: null, type: type,
     amount: preset ? preset.amount : "", description: "",
     category: preset ? preset.category : "", custom: "", date: todayISO(), notes: "",
@@ -2871,6 +2941,7 @@ function openTxEdit(id) {
   renderSheet();
 }
 function openDay(day) {
+  if (!isAdmin()) return;
   var start = day || DB.days.filter(function (d) { return d.date === todayISO(); })[0] || null;
   S.sheet = { kind: "day", date: start ? start.date : todayISO(),
     messages: start ? String(start.messages) : "", sales: start ? String(start.sales) : "",
@@ -2888,7 +2959,7 @@ var suppressChipClick = false;
 function chipDo(doName, arg) {
   if (doName === "add-tx") openTxAdd(arg);
   else if (doName === "go") goTab(arg);
-  else if (doName === "go-vendas") { S.vendasTab = arg; goTab("vendas"); }
+  else if (doName === "go-vendas") { if (!isAdmin()) return; S.vendasTab = arg; goTab("vendas"); }
 }
 document.addEventListener("click", function (e) {
   var el = e.target.closest("[data-act]");
@@ -2921,9 +2992,10 @@ document.addEventListener("click", function (e) {
     render();
   } else if (act === "add-tx") openTxAdd(el.getAttribute("data-arg") || "income");
   else if (act === "edit-tx") openTxEdit(el.getAttribute("data-id"));
-  else if (act === "new-project") openTxAdd("income", { category: "Projetos", amount: "" });
-  else if (act === "new-day") openDay(null);
+  else if (act === "new-project") { if (isAdmin()) openTxAdd("income", { category: "Projetos", amount: "" }); }
+  else if (act === "new-day") { if (isAdmin()) openDay(null); }
   else if (act === "edit-day") {
+    if (!isAdmin()) return;
     var day = DB.days.filter(function (d) { return d.id === el.getAttribute("data-id"); })[0];
     if (day) openDay(day);
   } else if (act === "vendas-tab") { S.vendasTab = el.getAttribute("data-value"); render(); }
@@ -2963,7 +3035,7 @@ document.addEventListener("click", function (e) {
   } else if (act === "tx-cat") {
     if (S.sheet) { S.sheet.category = el.getAttribute("data-value"); S.sheet.custom = ""; renderSheet(); }
   } else if (act === "tx-shortcut") {
-    if (!S.sheet) return;
+    if (!S.sheet || !isAdmin()) return;
     var v = el.getAttribute("data-value");
     if (v === "ebook20") { S.sheet.description = "Venda — Deslumbres"; S.sheet.category = "Vendas de e-books"; S.sheet.amount = "20,00"; }
     else if (v === "ebook25") { S.sheet.description = "Venda — Poesia é toda sutileza"; S.sheet.category = "Vendas de e-books"; S.sheet.amount = "25,00"; }
@@ -2996,7 +3068,7 @@ document.addEventListener("click", function (e) {
   } else if (act === "day-delete-ask") { if (S.sheet) { S.sheet.confirmDelete = true; renderSheet(); } }
   else if (act === "day-delete-back") { if (S.sheet) { S.sheet.confirmDelete = false; renderSheet(); } }
   else if (act === "day-delete-confirm") {
-    if (!S.sheet) return;
+    if (!S.sheet || !isAdmin()) return;
     var existing = DB.days.filter(function (d) { return d.date === S.sheet.date; })[0];
     if (existing) DB.days = DB.days.filter(function (d) { return d.id !== existing.id; });
     persist();
