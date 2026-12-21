@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#0b0f16" />
 <link rel="icon" href="data:," />
 <title>Finanças</title>
 <style>
@@ -18,11 +19,22 @@
     --danger-bg: #2a1717; --danger-border: #5a2b2b; --danger-text: #ff8a8a;
     --info: #7dd3fc; --border-strong: #46586e; --shadow-hard: rgba(42,245,200,.16);
   }
-  html { background: #0b0f16; }
+  html { background: #0b0f16; overscroll-behavior: none; }
+  * { -webkit-tap-highlight-color: transparent; }
+  body, button, header, .card, .chips, .import-card, .set-card { -webkit-touch-callout: none; }
+  button, header, .chips, .badge, .logo-badge { user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+  .avatar { display:flex; height:44px; width:44px; flex-shrink:0; align-items:center; justify-content:center; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:17px; font-weight:800; }
+  .head-id { display:flex; align-items:center; gap:12px; min-width:0; }
+  #toast-root { position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:90; width:min(92vw,480px); pointer-events:none; }
+  .toast { border-radius:999px; background:var(--text); color:var(--bg); padding:12px 18px; font-size:14px; font-weight:700; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.35); animation:notice-pop .4s cubic-bezier(.34,1.4,.64,1) backwards; }
+  .backup-file { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+  .file-btn { display:flex; align-items:center; justify-content:center; width:100%; margin-top:10px; border-radius:999px; padding:12px 16px; font-size:14px; font-weight:800; background:var(--surface-2); color:var(--text); cursor:pointer; min-height:44px; }
   body {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--text);
     -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; min-height: 2.25rem; }
@@ -65,7 +77,7 @@
   @keyframes highlight-new { 0% { background-color: rgba(42,245,200,.28); } 100% { background-color: var(--surface); } }
   @keyframes sheet-up { from { opacity: 0; transform: translateY(56px); } to { opacity: 1; transform: none; } }
   @keyframes overlay-fade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes screen-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes screen-enter { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
   @keyframes floaty { from { transform: translateY(0); } to { transform: translateY(-6px); } }
   @keyframes value-swap { from { opacity: .25; filter: blur(8px); transform: translateY(3px); } to { opacity: 1; filter: blur(0); transform: none; } }
   @keyframes notice-pop { 0% { opacity: 0; transform: translateY(10px) scale(.97); } 60% { opacity: 1; transform: translateY(-2px) scale(1.01); } 100% { opacity: 1; transform: none; } }
@@ -374,7 +386,8 @@
   .bar-row .track { flex:1; height:16px; border-radius:999px; background:var(--track); overflow:hidden; }
   .bar-row .fill { height:100%; border-radius:999px; transition:width .8s cubic-bezier(.22,1,.36,1); }
   .bar-row .amt { font-weight:800; min-width:86px; text-align:right; }
-  .import-card { margin-top:20px; border-radius:24px; background:var(--surface); padding:20px; }
+  .import-card { margin-top:20px; border-radius:24px; background:var(--surface); padding:20px; border:2px solid var(--accent); box-shadow:3px 3px 0 var(--shadow-hard); }
+  .import-card .import-ic { display:flex; height:44px; width:44px; align-items:center; justify-content:center; border-radius:999px; background:var(--accent); color:var(--on-accent); margin-bottom:10px; }
   .import-card h3 { font-size:16px; font-weight:800; }
   .import-card p { margin-top:8px; font-size:14px; line-height:1.6; color:var(--dim); }
   .trial-note { margin-top:16px; border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:10px 14px; font-size:13px; font-weight:600; color:var(--dim); }
@@ -481,6 +494,7 @@
 <body>
 <div id="app" data-theme="escuro"><main id="root"></main></div>
 <div id="sheet-root"></div>
+<div id="toast-root" aria-live="polite"></div>
 <script>
 "use strict";
 /* Finanças pessoais com login (site e APK, mesmo arquivo).
@@ -634,6 +648,51 @@ function weekdayLabel(iso) {
 }
 function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+/* ---------- cara de app: vibração, toast, tema nativo, voltar ---------- */
+function nativeBridge() {
+  return (typeof window !== "undefined" && window.FinancasNative) ? window.FinancasNative : null;
+}
+function haptic() {
+  if (reducedMotion()) return;
+  try {
+    var b = nativeBridge();
+    if (b && typeof b.haptic === "function") { b.haptic(); return; }
+    if (navigator.vibrate) navigator.vibrate(8);
+  } catch (e) {}
+}
+var toastTimer = null;
+function showToast(msg) {
+  try {
+    var b = nativeBridge();
+    if (b && typeof b.toast === "function") { b.toast(String(msg)); return; }
+  } catch (e) {}
+  var root = document.getElementById("toast-root");
+  if (!root) return;
+  root.innerHTML = '<div class="toast" role="status">' + esc(msg) + "</div>";
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { root.innerHTML = ""; }, 3200);
+}
+function syncNativeTheme() {
+  var bg = claro() ? "#f7f7f2" : "#0b0f16";
+  try {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", bg);
+    var b = nativeBridge();
+    if (b && typeof b.setTheme === "function") b.setTheme(claro() ? "claro" : "escuro");
+  } catch (e) {}
+}
+/* Botão voltar do Android: fecha folha/busca, volta ao Início, só sai na raiz. */
+window.__financasBack = function () {
+  if (S.confirm || S.sheet) { S.confirm = null; S.sheet = null; renderSheet(); return true; }
+  if (S.txQuery) { S.txQuery = ""; render(); return true; }
+  if (S.daySearch) { S.daySearch = ""; render(); return true; }
+  if (AUTH.state === "app" && S.tab !== "inicio") { goTab("inicio"); return true; }
+  return false;
+};
+function avatarHtml() {
+  var n = ((AUTH.profile && AUTH.profile.name) || AUTH.name || AUTH.email || "?").trim();
+  return '<span class="avatar bord-soft anim-pop" aria-hidden="true">' + esc((n.charAt(0) || "?").toUpperCase()) + "</span>";
 }
 function splitText(text) {
   var out = '<span aria-label="' + esc(text) + '">';
@@ -1229,11 +1288,11 @@ function screenInicio() {
   if (t.prevIn > 0) insight += " Entradas " + (t.monthIn >= t.prevIn ? "↑" : "↓") + " " + Math.abs(Math.round(((t.monthIn - t.prevIn) / t.prevIn) * 100)) + "% vs. mês anterior.";
   if (t.prevOut > 0) insight += " Saídas " + (t.monthOut >= t.prevOut ? "↑" : "↓") + " " + Math.abs(Math.round(((t.monthOut - t.prevOut) / t.prevOut) * 100)) + "% vs. mês anterior.";
 
-  var html = '<header class="head-row anim-rise-blur"><div>' +
+  var html = '<header class="head-row anim-rise-blur"><div class="head-id">' + avatarHtml() + '<div>' +
     '<p class="greet">' + splitText("Olá" + (firstName() ? ", " + firstName() : "")) + "</p>" +
     '<p class="sub">Seu dinheiro, sob controle</p>' +
     '<button type="button" class="badge sync-badge" data-act="go" data-tab="ajustes">' + esc(syncLabel()) + "</button>" +
-    '</div><div class="head-actions">' + monthArrows(15) +
+    '</div></div><div class="head-actions">' + monthArrows(15) +
     '<button type="button" class="theme-btn bord-soft anim-pop" data-act="go" data-tab="ajustes" aria-label="Ajustes da conta">' + icon("settings", 20, 1.8) + "</button>" +
     themeToggle() + "</div></header>";
 
@@ -1681,6 +1740,7 @@ var AUTH = {
   sync: "idle", queue: [], processing: false,
   form: { mode: "entrar", name: "", email: "", password: "", error: "", msg: "", busy: false, showPassword: false },
   importForm: { code: "", error: "", msg: "", busy: false },
+  backupMsg: "", backupError: "",
   setName: "", setMsg: "", setError: "",
   adminSubs: null, adminProfiles: null, adminLoading: false,
   adminQuery: "", adminMsg: "", adminError: "", adminBusyUid: "",
@@ -2468,6 +2528,10 @@ function decryptSeed(code) {
 }
 function importSeed(code) {
   var f = AUTH.importForm;
+  if (isJeanEmail() && !AUTH.emailVerified) {
+    f.error = "Confirme seu e-mail primeiro para trazer seus dados.";
+    f.msg = ""; render(); return Promise.resolve(false);
+  }
   if (!isAdmin()) {
     f.error = "A importação de dados é só para a conta do Jean.";
     f.msg = ""; render(); return Promise.resolve(false);
@@ -2483,17 +2547,23 @@ function importSeed(code) {
       throw new Error("pacote inválido");
     }
     var txIds = {}; DB.txs.forEach(function (t) { txIds[t.id] = true; });
-    seed.transactions.forEach(function (t) { if (!txIds[t.id]) DB.txs.push(t); });
+    var addedTx = 0;
+    seed.transactions.forEach(function (t) { if (!txIds[t.id]) { DB.txs.push(t); addedTx++; } });
     var dayDates = {}; DB.days.forEach(function (d) { dayDates[d.date] = true; });
-    seed.days.forEach(function (d) { if (!dayDates[d.date]) DB.days.push(d); });
+    var addedDays = 0;
+    seed.days.forEach(function (d) { if (!dayDates[d.date]) { DB.days.push(d); addedDays++; } });
     var goalIds = {}; DB.goals.forEach(function (g) { goalIds[g.id] = true; });
-    seed.goals.forEach(function (g) { if (!goalIds[g.id]) DB.goals.push(g); });
+    var addedGoals = 0;
+    seed.goals.forEach(function (g) { if (!goalIds[g.id]) { DB.goals.push(g); addedGoals++; } });
     AUTH.seeded = true;
     enqueue({ method: "PATCH", path: userPath() + "/meta/state", fields: { seeded: true } });
     persist();
     f.busy = false; f.code = "";
-    f.msg = "Dados importados. Bem-vindo(a) de volta!";
+    var saldo = DB.txs.reduce(function (a, t) { return a + (t.type === "income" ? t.amount_cents : -t.amount_cents); }, 0);
+    f.msg = "Dados trazidos: " + addedTx + " lançamentos, " + addedDays + " dias de venda, " +
+      addedGoals + (addedGoals === 1 ? " meta" : " metas") + ". Saldo " + money(saldo) + ". Bem-vindo de volta!";
     S.notice = f.msg;
+    showToast("Dados trazidos com sucesso");
     render();
     return true;
   }).catch(function () {
@@ -2504,13 +2574,23 @@ function importSeed(code) {
   });
 }
 function importCardHtml() {
-  if (!isAdmin()) return "";
+  if (!isJeanEmail()) return "";
   if (AUTH.seeded === true) return "";
-  if (DB.txs.length || DB.days.length || DB.goals.length) return "";
   var f = AUTH.importForm;
-  return '<section class="import-card bord anim-card" aria-label="Importar meus dados">' +
-    "<h3>Importar meus dados</h3>" +
-    "<p>Se você já usava o app de finanças, escreva o código de importação para trazer seus lançamentos, dias de venda e metas para esta conta. Só dá para importar uma vez.</p>" +
+  var head = '<section class="import-card anim-card" aria-label="Trazer meus dados">' +
+    '<span class="import-ic" aria-hidden="true">' + icon("download", 20, 2.2) + "</span>" +
+    "<h3>Trazer meus dados</h3>";
+  if (!AUTH.emailVerified) {
+    return head +
+      "<p>Seus lançamentos, dias de venda e metas do app anterior estão guardados para esta conta. " +
+      "Primeiro <b>confirme seu e-mail</b> pelo link que enviamos — depois o código de importação aparece aqui.</p>" +
+      (f.error ? '<p class="form-error" role="alert">' + esc(f.error) + "</p>" : "") +
+      '<button type="button" class="submit-btn bord-soft" data-act="verify-email">Enviar e-mail de confirmação</button>' +
+      '<button type="button" class="wide-btn" data-act="verify-refresh">Já confirmei, atualizar</button></section>';
+  }
+  return head +
+    "<p>Traga seus lançamentos, dias de venda e metas do app anterior para esta conta. " +
+    "Escreva o código de importação — só dá para trazer uma vez.</p>" +
     '<form data-form="import" novalidate><div class="field" style="margin-top:14px">' +
     '<label class="flabel" for="import-code">Código de importação</label>' +
     '<input class="finput" id="import-code" data-cloud-field="importCode" value="' + esc(f.code) +
@@ -2518,7 +2598,111 @@ function importCardHtml() {
     (f.error ? '<p class="form-error" role="alert">' + esc(f.error) + "</p>" : "") +
     (f.msg ? '<p class="form-ok" role="status">' + esc(f.msg) + "</p>" : "") +
     '<button type="submit" class="submit-btn bord-soft"' + (f.busy ? " disabled" : "") + ">" +
-    (f.busy ? "Importando…" : "Importar meus dados") + "</button></form></section>";
+    (f.busy ? "Trazendo seus dados…" : "Trazer meus dados") + "</button></form></section>";
+}
+
+/* ----- backup: exportar / importar dados próprios (JSON) ----- */
+function backupData() {
+  return {
+    app: "financas", version: 1, exportedAt: new Date().toISOString(),
+    transactions: visibleTxs(),
+    days: isAdmin() ? DB.days : [],
+    goals: DB.goals
+  };
+}
+function exportBackup() {
+  var text = JSON.stringify(backupData(), null, 2);
+  var name = "financas-backup-" + todayISO() + ".json";
+  var b = nativeBridge();
+  try {
+    if (b && typeof b.saveDownload === "function" && b.saveDownload(name, text)) {
+      AUTH.backupMsg = "Backup guardado em Downloads: " + name;
+      AUTH.backupError = ""; showToast("Backup exportado"); render(); return true;
+    }
+    if (b && typeof b.shareText === "function") {
+      b.shareText("Backup do Finanças", text);
+      AUTH.backupMsg = "Escolha onde guardar o backup.";
+      AUTH.backupError = ""; render(); return true;
+    }
+  } catch (e) {}
+  try {
+    var blob = new Blob([text], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    AUTH.backupMsg = "Backup baixado: " + name;
+    AUTH.backupError = ""; showToast("Backup exportado"); render(); return true;
+  } catch (e) {
+    AUTH.backupError = "Não deu para exportar agora.";
+    AUTH.backupMsg = ""; render(); return false;
+  }
+}
+function validBackupTx(t) {
+  return t && typeof t.id === "string" && t.id.length <= 80 &&
+    (t.type === "income" || t.type === "expense") &&
+    Number.isInteger(t.amount_cents) && t.amount_cents > 0 && t.amount_cents <= 100000000 &&
+    typeof t.category === "string" && t.category.length <= 60 &&
+    /^\d{4}-\d{2}-\d{2}$/.test(t.date || "") &&
+    typeof t.description === "string" && t.description.length <= 200;
+}
+function importBackupData(data) {
+  if (!data || data.app !== "financas" || !Array.isArray(data.transactions) ||
+      !Array.isArray(data.goals) || data.transactions.length > 5000 || data.goals.length > 200) {
+    AUTH.backupError = "Arquivo de backup inválido. Escolha o JSON exportado pelo Finanças.";
+    AUTH.backupMsg = ""; render(); return false;
+  }
+  var txIds = {}; DB.txs.forEach(function (t) { txIds[t.id] = true; });
+  var added = 0, skipped = 0;
+  data.transactions.forEach(function (t) {
+    if (!validBackupTx(t) || txIds[t.id]) { skipped++; return; }
+    if (!isAdmin() && isJeanOnlyCat(t.category)) { skipped++; return; }
+    DB.txs.push({ id: t.id, type: t.type, amount_cents: t.amount_cents,
+      category: t.category, date: t.date, description: t.description,
+      notes: typeof t.notes === "string" ? t.notes.slice(0, 500) : "" });
+    txIds[t.id] = true; added++;
+  });
+  var goalIds = {}; DB.goals.forEach(function (g) { goalIds[g.id] = true; });
+  var addedGoals = 0;
+  data.goals.forEach(function (g) {
+    if (!g || typeof g.id !== "string" || goalIds[g.id] || typeof g.name !== "string" ||
+        !Number.isInteger(g.target_cents) || !Number.isInteger(g.saved_cents)) return;
+    DB.goals.push({ id: g.id.slice(0, 80), name: g.name.slice(0, 80),
+      target_cents: g.target_cents, saved_cents: g.saved_cents,
+      deadline: /^\d{4}-\d{2}-\d{2}$/.test(g.deadline || "") ? g.deadline : "" });
+    goalIds[g.id] = true; addedGoals++;
+  });
+  var addedDays = 0;
+  if (isAdmin() && Array.isArray(data.days) && data.days.length <= 1000) {
+    var dayDates = {}; DB.days.forEach(function (d) { dayDates[d.date] = true; });
+    data.days.forEach(function (d) {
+      if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.date || "") || dayDates[d.date] ||
+          !Number.isInteger(d.messages) || !Number.isInteger(d.sales) ||
+          !Number.isInteger(d.revenue_cents)) return;
+      DB.days.push({ id: typeof d.id === "string" ? d.id.slice(0, 80) : "day-" + d.date,
+        date: d.date, messages: d.messages, sales: d.sales, revenue_cents: d.revenue_cents });
+      dayDates[d.date] = true; addedDays++;
+    });
+  }
+  persist();
+  AUTH.backupError = "";
+  AUTH.backupMsg = "Backup importado: " + added + " lançamentos, " + addedGoals + " metas" +
+    (isAdmin() ? ", " + addedDays + " dias de venda" : "") +
+    (skipped ? " (" + skipped + " já existiam ou foram ignorados)" : "") + ".";
+  showToast("Backup importado");
+  render();
+  return true;
+}
+function dadosCardHtml() {
+  var html = '<div style="margin-top:18px"><h3 style="font-size:15px;font-weight:800">Meus dados</h3>' +
+    '<p style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--dim)">Exporte um backup dos seus lançamentos e metas, ou importe um backup guardado antes. Importar nunca apaga o que já está aqui.</p>' +
+    '<button type="button" class="wide-btn accent" data-act="export-data">' + icon("download", 16, 2.2) + " Exportar meus dados</button>" +
+    '<label class="file-btn bord-soft" for="backup-file">Importar backup</label>' +
+    '<input class="backup-file" id="backup-file" type="file" accept="application/json,.json" data-backup-file="1" aria-label="Importar backup">';
+  if (AUTH.backupError) html += '<p class="form-error" role="alert">' + esc(AUTH.backupError) + "</p>";
+  if (AUTH.backupMsg) html += '<p class="form-ok" role="status">' + esc(AUTH.backupMsg) + "</p>";
+  return html + "</div>";
 }
 
 /* ----- telas de conta ----- */
@@ -2603,7 +2787,7 @@ function screenAuth() {
   return html;
 }
 function screenAjustes() {
-  var html = '<header class="head-row center anim-rise-blur"><div class="title-wrap">' + backHome() +
+  var html = '<header class="head-row center anim-rise-blur"><div class="title-wrap">' + backHome() + avatarHtml() +
     "<h2 style=\"font-size:20px;font-weight:700\">Ajustes</h2></div>" +
     '<div class="head-actions">' + themeToggle() + "</div></header>";
   html += '<section class="set-card bord anim-card"><h3>Sua conta</h3>' +
@@ -2639,18 +2823,11 @@ function screenAjustes() {
       return '<button type="button" class="' + (on ? "on" : "bord-soft") + '" data-act="chart-model" data-value="' + m[0] +
         '" aria-pressed="' + on + '">' + m[1] + "</button>";
     }).join("") + "</div></div>";
-  if (isAdmin() && AUTH.seeded !== true) {
-    var imp = AUTH.importForm;
-    html += '<div style="margin-top:18px"><h3 style="font-size:15px;font-weight:800">Importar meus dados</h3>' +
-      '<p style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--dim)">Traga lançamentos, dias de venda e metas do app anterior com o código de importação. Só dá para importar uma vez.</p>' +
-      '<form data-form="import" novalidate><div class="field" style="margin-top:12px">' +
-      '<label class="flabel" for="import-code-set">Código de importação</label>' +
-      '<input class="finput" id="import-code-set" data-cloud-field="importCode" value="' + esc(imp.code) + '" autocomplete="off" placeholder="Seu código"></div>' +
-      (imp.error ? '<p class="form-error" role="alert">' + esc(imp.error) + "</p>" : "") +
-      (imp.msg ? '<p class="form-ok" role="status">' + esc(imp.msg) + "</p>" : "") +
-      '<button type="submit" class="wide-btn accent"' + (imp.busy ? " disabled" : "") + ">" +
-      (imp.busy ? "Importando…" : "Importar meus dados") + "</button></form></div>";
+  if (isJeanEmail() && AUTH.seeded !== true) html += importCardHtml();
+  else if (isJeanEmail() && AUTH.seeded === true) {
+    html += '<p class="form-ok" role="status" style="margin-top:14px">Seus dados já foram trazidos para esta conta.</p>';
   }
+  html += dadosCardHtml();
   html += '<button type="button" class="wide-btn" data-act="logout">' + icon("logout", 16, 2) + " Sair da conta</button>" +
     '<button type="button" class="wide-btn danger" data-act="delete-account-open">Excluir conta e dados</button></section>';
   html += adminPanelHtml();
@@ -2857,6 +3034,7 @@ function handleCloudAct(act, el) {
     }).catch(function () { S.notice = "Não deu para atualizar agora."; render(); });
     return true;
   }
+  if (act === "export-data") { exportBackup(); return true; }
   if (act === "delete-account-open") {
     S.sheet = { kind: "delete-account", password: "", word: "", error: "", busy: false };
     renderSheet();
@@ -2874,6 +3052,7 @@ function render() {
   app.setAttribute("data-theme", S.theme);
   document.documentElement.style.backgroundColor = claro() ? "#f7f7f2" : "#0b0f16";
   document.body.style.backgroundColor = claro() ? "#f7f7f2" : "#0b0f16";
+  syncNativeTheme();
   var screenKey = AUTH.state + "-" + S.tab + "-" + S.theme;
   var screen;
   if (AUTH.state === "boot") {
@@ -3146,6 +3325,7 @@ function chipDo(doName, arg) {
 document.addEventListener("click", function (e) {
   var el = e.target.closest("[data-act]");
   if (!el) return;
+  haptic();
   var act = el.getAttribute("data-act");
   if (handleCloudAct(act, el)) return;
   if (act === "chip") {
@@ -3304,6 +3484,28 @@ document.addEventListener("input", function (e) {
   }
 });
 document.addEventListener("change", function (e) {
+  if (e.target.getAttribute && e.target.getAttribute("data-backup-file")) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      AUTH.backupError = "Arquivo muito grande para um backup.";
+      AUTH.backupMsg = ""; render(); return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { importBackupData(JSON.parse(String(reader.result || ""))); }
+      catch (err) {
+        AUTH.backupError = "Não deu para ler esse arquivo. Escolha o JSON do backup.";
+        AUTH.backupMsg = ""; render();
+      }
+    };
+    reader.onerror = function () {
+      AUTH.backupError = "Não deu para ler esse arquivo.";
+      AUTH.backupMsg = ""; render();
+    };
+    reader.readAsText(file);
+    return;
+  }
   var field = e.target.getAttribute && e.target.getAttribute("data-field");
   if (!field || !S.sheet) return;
   S.sheet[field] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -3320,15 +3522,18 @@ document.addEventListener("change", function (e) {
 });
 document.addEventListener("submit", function (e) {
   e.preventDefault();
+  haptic();
   var formKind = e.target.getAttribute && e.target.getAttribute("data-form");
   if (formKind === "auth") { submitAuth(); return; }
   if (formKind === "profile") { submitProfile(); return; }
   if (formKind === "import") { importSeed(AUTH.importForm.code); return; }
   if (formKind === "delete-account") { submitDeleteAccount(); return; }
   if (!S.sheet) return;
+  var kindBefore = S.sheet.kind;
   if (S.sheet.kind === "tx") saveTx(S.sheet);
   else if (S.sheet.kind === "day") saveDay(S.sheet);
   else if (S.sheet.kind === "goal") saveGoal(S.sheet);
+  if (!S.sheet) showToast(kindBefore === "goal" ? "Meta guardada" : "Guardado");
 });
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && (S.sheet || S.confirm)) { S.sheet = null; S.confirm = null; renderSheet(); }
@@ -3378,6 +3583,18 @@ function chipPosFromX(clientX, el, count) {
   return Math.min(count - 1, Math.max(0, (clientX - rect.left - 4) / slot - 0.5));
 }
 
+document.addEventListener("focusin", function (e) {
+  var t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) {
+    setTimeout(function () { try { t.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" }); } catch (err) {} }, 280);
+  }
+});
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", function () {
+    var kb = Math.max(0, window.innerHeight - window.visualViewport.height);
+    document.documentElement.style.setProperty("--bottom-padding", kb > 80 ? kb + "px" : "0px");
+  });
+}
 bootAuth();
 </script>
 </body>
