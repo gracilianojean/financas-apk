@@ -390,6 +390,8 @@
   .import-card .import-ic { display:flex; height:44px; width:44px; align-items:center; justify-content:center; border-radius:999px; background:var(--accent); color:var(--on-accent); margin-bottom:10px; }
   .import-card h3 { font-size:16px; font-weight:800; }
   .import-card p { margin-top:8px; font-size:14px; line-height:1.6; color:var(--dim); }
+  .import-card .import-code-input { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; text-transform:uppercase; letter-spacing:.04em; }
+  .import-card .import-verify-note { font-weight:700; color:var(--text); }
   .trial-note { margin-top:16px; border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:10px 14px; font-size:13px; font-weight:600; color:var(--dim); }
   .trial-note b { color:var(--accent-text); }
   .paused-code { margin-top:14px; border-radius:16px; background:var(--surface-2); padding:14px; text-align:center; }
@@ -2420,6 +2422,7 @@ function loadAccount() {
   var hadCache = loadCache();
   return lookupUser().then(function () {
     if (AUTH.viewUid !== AUTH.uid) { resetViewState(); AUTH.viewUid = AUTH.uid; }
+    restoreImportCode();
     if (!isAdmin()) { DB.days = []; sanitizeQueue(); }
     if (S.tab === "vendas" && !isAdmin()) S.tab = "inicio";
     return ensureSubscription();
@@ -2526,10 +2529,46 @@ function decryptSeed(code) {
     return JSON.parse(new TextDecoder().decode(plain));
   });
 }
+function normalizeImportCode(code) {
+  var raw = String(code || "").trim().toUpperCase();
+  var compact = raw.replace(/[^A-Z0-9]/g, "");
+  if (compact.length === 20 && /^[A-Z0-9\s-]+$/.test(raw)) {
+    return compact.replace(/(.{5})(?=.)/g, "$1-");
+  }
+  return raw.replace(/\s+/g, "");
+}
+function importCodeKey() { return AUTH.uid ? "fin-import-code-" + AUTH.uid : null; }
+function saveImportCode() {
+  if (!isJeanEmail()) return;
+  var key = importCodeKey();
+  if (!key) return;
+  var code = normalizeImportCode(AUTH.importForm.code);
+  AUTH.importForm.code = code;
+  /* Guardado só neste aparelho, para o Jean não perder o código ao
+     confirmar o e-mail/recarregar. Nunca é enviado ao servidor. */
+  lsSet(key, code || null);
+}
+function restoreImportCode() {
+  if (!isJeanEmail() || AUTH.seeded === true) return "";
+  if (AUTH.importForm.code) return AUTH.importForm.code;
+  var key = importCodeKey();
+  var saved = key ? lsGet(key) : null;
+  if (typeof saved === "string" && saved) AUTH.importForm.code = normalizeImportCode(saved);
+  return AUTH.importForm.code;
+}
+function clearImportCode() {
+  AUTH.importForm.code = "";
+  var key = importCodeKey();
+  if (key) lsSet(key, null);
+}
 function importSeed(code) {
   var f = AUTH.importForm;
+  f.code = normalizeImportCode(code == null ? f.code : code);
+  if (isJeanEmail() && AUTH.seeded !== true) saveImportCode();
   if (isJeanEmail() && !AUTH.emailVerified) {
-    f.error = "Confirme seu e-mail primeiro para trazer seus dados.";
+    f.error = f.code
+      ? "Código guardado neste aparelho. Confirme seu e-mail para concluir — depois toque em Trazer dados de novo."
+      : "Cole o código acima e confirme seu e-mail para concluir.";
     f.msg = ""; render(); return Promise.resolve(false);
   }
   if (!isAdmin()) {
@@ -2537,12 +2576,13 @@ function importSeed(code) {
     f.msg = ""; render(); return Promise.resolve(false);
   }
   if (AUTH.seeded === true) {
+    clearImportCode();
     f.error = "Estes dados já foram importados nesta conta.";
     f.msg = ""; render(); return Promise.resolve(false);
   }
-  if (!code || !code.trim()) { f.error = "Escreva o código de importação."; render(); return Promise.resolve(false); }
+  if (!f.code) { f.error = "Escreva o código de importação."; render(); return Promise.resolve(false); }
   f.busy = true; f.error = ""; f.msg = ""; render();
-  return decryptSeed(code.trim()).then(function (seed) {
+  return decryptSeed(f.code).then(function (seed) {
     if (!seed || !Array.isArray(seed.transactions) || !Array.isArray(seed.days) || !Array.isArray(seed.goals)) {
       throw new Error("pacote inválido");
     }
@@ -2558,7 +2598,7 @@ function importSeed(code) {
     AUTH.seeded = true;
     enqueue({ method: "PATCH", path: userPath() + "/meta/state", fields: { seeded: true } });
     persist();
-    f.busy = false; f.code = "";
+    f.busy = false; clearImportCode();
     var saldo = DB.txs.reduce(function (a, t) { return a + (t.type === "income" ? t.amount_cents : -t.amount_cents); }, 0);
     f.msg = "Dados trazidos: " + addedTx + " lançamentos, " + addedDays + " dias de venda, " +
       addedGoals + (addedGoals === 1 ? " meta" : " metas") + ". Saldo " + money(saldo) + ". Bem-vindo de volta!";
@@ -2575,34 +2615,36 @@ function importSeed(code) {
 }
 function importCardHtml() {
   if (!isJeanEmail()) return "";
-  if (AUTH.seeded === true) return "";
+  if (AUTH.seeded === true) { clearImportCode(); return ""; }
+  restoreImportCode();
   var f = AUTH.importForm;
-  var head = '<section class="import-card anim-card" aria-label="Trazer meus dados">' +
+  var verified = AUTH.emailVerified === true;
+  var html = '<section class="import-card anim-card" aria-label="Trazer meus dados">' +
     '<span class="import-ic" aria-hidden="true">' + icon("download", 20, 2.2) + "</span>" +
-    "<h3>Trazer meus dados</h3>";
-  if (!AUTH.emailVerified) {
-    return head +
-      "<p>Seus lançamentos, dias de venda e metas do app anterior estão guardados para esta conta. " +
-      "Primeiro <b>confirme seu e-mail</b> pelo link que enviamos — depois o código de importação aparece aqui.</p>" +
-      (f.error ? '<p class="form-error" role="alert">' + esc(f.error) + "</p>" : "") +
-      '<button type="button" class="submit-btn bord-soft" data-act="verify-email">Enviar e-mail de confirmação</button>' +
-      '<button type="button" class="wide-btn" data-act="verify-refresh">Já confirmei, atualizar</button></section>';
-  }
-  return head +
+    "<h3>Trazer meus dados</h3>" +
     "<p>Traga seus lançamentos, dias de venda e metas do app anterior para esta conta. " +
-    "Escreva o código de importação — só dá para trazer uma vez.</p>" +
-    '<form data-form="import" novalidate><div class="field" style="margin-top:14px">' +
+    "Cole o código de importação — só dá para trazer uma vez.</p>";
+  if (!verified) {
+    html += '<p class="import-verify-note">Confirme seu e-mail para concluir</p>';
+  }
+  html += '<form data-form="import" novalidate><div class="field" style="margin-top:14px">' +
     '<label class="flabel" for="import-code">Código de importação</label>' +
-    '<input class="finput" id="import-code" data-cloud-field="importCode" value="' + esc(f.code) +
-    '" autocomplete="off" placeholder="Seu código"></div>' +
+    '<input class="finput import-code-input" id="import-code" data-cloud-field="importCode" value="' + esc(f.code) +
+    '" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" placeholder="Cole seu código"></div>' +
     (f.error ? '<p class="form-error" role="alert">' + esc(f.error) + "</p>" : "") +
     (f.msg ? '<p class="form-ok" role="status">' + esc(f.msg) + "</p>" : "") +
     '<button type="submit" class="submit-btn bord-soft"' + (f.busy ? " disabled" : "") + ">" +
-    (f.busy ? "Trazendo seus dados…" : "Trazer meus dados") + "</button></form></section>";
+    (f.busy ? "Trazendo seus dados…" : "Trazer dados") + "</button></form>";
+  if (!verified) {
+    html += '<button type="button" class="wide-btn" data-act="verify-email">Enviar e-mail de confirmação</button>' +
+      '<button type="button" class="wide-btn" data-act="verify-refresh">Já confirmei, atualizar</button>';
+  }
+  return html + "</section>";
 }
 
-/* ----- backup: exportar / importar dados próprios (JSON) ----- */
+/* ----- backup: exportar / importar (JSON) — só Jean verificado ----- */
 function backupData() {
+  if (!isAdmin()) return null;
   return {
     app: "financas", version: 1, exportedAt: new Date().toISOString(),
     transactions: visibleTxs(),
@@ -2611,6 +2653,7 @@ function backupData() {
   };
 }
 function exportBackup() {
+  if (!isAdmin()) { AUTH.backupMsg = ""; AUTH.backupError = ""; return false; }
   var text = JSON.stringify(backupData(), null, 2);
   var name = "financas-backup-" + todayISO() + ".json";
   var b = nativeBridge();
@@ -2648,6 +2691,7 @@ function validBackupTx(t) {
     typeof t.description === "string" && t.description.length <= 200;
 }
 function importBackupData(data) {
+  if (!isAdmin()) { AUTH.backupMsg = ""; AUTH.backupError = ""; return false; }
   if (!data || data.app !== "financas" || !Array.isArray(data.transactions) ||
       !Array.isArray(data.goals) || data.transactions.length > 5000 || data.goals.length > 200) {
     AUTH.backupError = "Arquivo de backup inválido. Escolha o JSON exportado pelo Finanças.";
@@ -2695,6 +2739,7 @@ function importBackupData(data) {
   return true;
 }
 function dadosCardHtml() {
+  if (!isAdmin()) return "";
   var html = '<div style="margin-top:18px"><h3 style="font-size:15px;font-weight:800">Meus dados</h3>' +
     '<p style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--dim)">Exporte um backup dos seus lançamentos e metas, ou importe um backup guardado antes. Importar nunca apaga o que já está aqui.</p>' +
     '<button type="button" class="wide-btn accent" data-act="export-data">' + icon("download", 16, 2.2) + " Exportar meus dados</button>" +
@@ -2859,7 +2904,7 @@ function doLogout() {
 function reallyLogout() {
   var uid = AUTH.uid;
   lsSet("fin-session", null);
-  if (uid) { lsSet("fin-cache-" + uid, null); lsSet("fin-queue-" + uid, null); }
+  if (uid) { lsSet("fin-cache-" + uid, null); lsSet("fin-queue-" + uid, null); lsSet("fin-import-code-" + uid, null); }
   AUTH.uid = null; AUTH.idToken = null; AUTH.refreshToken = null; AUTH.email = ""; AUTH.name = "";
   AUTH.profile = null; AUTH.seeded = null; AUTH.verifyNotice = ""; AUTH.subscription = null;
   AUTH.adminSubs = null; AUTH.adminProfiles = null; AUTH.adminQuery = ""; AUTH.adminMsg = ""; AUTH.adminError = "";
@@ -2954,7 +2999,7 @@ function submitDeleteAccount() {
     .then(function () { return fsFetch("DELETE", userPath()).catch(function () {}); })
     .then(function () { return postJson(authUrl("delete"), { idToken: AUTH.idToken }); })
     .then(function () {
-      lsSet("fin-cache-" + uid, null); lsSet("fin-queue-" + uid, null); lsSet("fin-session", null);
+      lsSet("fin-cache-" + uid, null); lsSet("fin-queue-" + uid, null); lsSet("fin-import-code-" + uid, null); lsSet("fin-session", null);
       AUTH.uid = null; AUTH.idToken = null; AUTH.refreshToken = null; AUTH.email = ""; AUTH.name = "";
       AUTH.profile = null; AUTH.seeded = null; AUTH.subscription = null; AUTH.queue = [];
       DB = emptyDB(); SNAP = null; S.sheet = null; S.tab = "inicio";
@@ -3027,7 +3072,10 @@ function handleCloudAct(act, el) {
   if (act === "verify-refresh") {
     AUTH.tokenExp = 0;
     refreshSession().then(lookupUser).then(function () {
-      S.notice = AUTH.emailVerified ? "E-mail confirmado." : "Ainda não consta confirmação. Abra o link do e-mail e tente de novo.";
+      restoreImportCode();
+      S.notice = AUTH.emailVerified
+        ? (AUTH.importForm.code ? "E-mail confirmado. Seu código continua aqui — toque em Trazer dados para concluir." : "E-mail confirmado.")
+        : "Ainda não consta confirmação. Abra o link do e-mail e tente de novo.";
       if (AUTH.emailVerified && isJeanEmail()) return loadAccount();
       render();
       return null;
@@ -3452,7 +3500,11 @@ document.addEventListener("input", function (e) {
   if (cloudField) {
     var val = e.target.value;
     if (cloudField === "setName") AUTH.setName = val;
-    else if (cloudField === "importCode") AUTH.importForm.code = val;
+    else if (cloudField === "importCode") {
+      AUTH.importForm.code = normalizeImportCode(val);
+      if (e.target.value !== AUTH.importForm.code) e.target.value = AUTH.importForm.code;
+      saveImportCode();
+    }
     else if (cloudField === "delPassword" && S.sheet) S.sheet.password = val;
     else if (cloudField === "delWord" && S.sheet) S.sheet.word = val;
     else AUTH.form[cloudField] = val;
@@ -3485,6 +3537,7 @@ document.addEventListener("input", function (e) {
 });
 document.addEventListener("change", function (e) {
   if (e.target.getAttribute && e.target.getAttribute("data-backup-file")) {
+    if (!isAdmin()) { try { e.target.value = ""; } catch (err) {} return; }
     var file = e.target.files && e.target.files[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
