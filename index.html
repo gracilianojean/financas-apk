@@ -1694,7 +1694,7 @@ function loadCache() {
 function authUrl(action) { return "https://identitytoolkit.googleapis.com/v1/accounts:" + action + "?key=" + FB.apiKey; }
 function authError(code) {
   var map = {
-    EMAIL_EXISTS: "Não foi possível criar a conta com esses dados. Se você já tem conta, toque em Entrar.",
+    EMAIL_EXISTS: "Este e-mail já tem conta. Toque em Entrar e use a senha que você criou.",
     EMAIL_NOT_FOUND: "E-mail ou senha incorretos.",
     INVALID_PASSWORD: "E-mail ou senha incorretos.",
     INVALID_LOGIN_CREDENTIALS: "E-mail ou senha incorretos.",
@@ -1709,6 +1709,15 @@ function authError(code) {
 }
 function validPassword(pw) {
   return typeof pw === "string" && pw.length >= 8 && /[A-Za-zÀ-ÿ]/.test(pw) && /[0-9]/.test(pw);
+}
+function friendlyError(e, fallback) {
+  var msg = e && e.message ? String(e.message) : "";
+  // Erros crus de rede do navegador/WebView nunca vao para a tela.
+  if (!msg || /failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(msg)
+      || (e && e.name === "TypeError")) {
+    return "Sem conexão com o servidor. Confira sua internet e tente de novo.";
+  }
+  return msg || fallback || "Algo deu errado. Tente de novo.";
 }
 function apiError(data, status) {
   var code = data && data.error && (data.error.message || data.error.status) || "";
@@ -2478,7 +2487,7 @@ function submitAuth() {
     })
     .catch(function (e) {
       f.busy = false;
-      f.error = e && e.message ? e.message : "Algo deu errado. Tente de novo.";
+      f.error = friendlyError(e, "Algo deu errado. Tente de novo.");
       render();
     });
 }
@@ -2535,7 +2544,7 @@ function submitDeleteAccount() {
     })
     .catch(function (e) {
       f.busy = false;
-      f.error = e && e.message ? e.message : "Não deu para excluir agora. Tente de novo.";
+      f.error = friendlyError(e, "Não deu para excluir agora. Tente de novo.");
       renderSheet();
     });
 }
@@ -2592,7 +2601,7 @@ function handleCloudAct(act, el) {
     ensureToken().then(function () {
       return postJson(authUrl("sendOobCode"), { requestType: "VERIFY_EMAIL", idToken: AUTH.idToken });
     }).then(function () { S.notice = "E-mail de confirmação enviado para " + AUTH.email + "."; render(); })
-      .catch(function (e) { S.notice = e.message; render(); });
+      .catch(function (e) { S.notice = friendlyError(e); render(); });
     return true;
   }
   if (act === "verify-refresh") {
