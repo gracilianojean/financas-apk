@@ -392,8 +392,11 @@
   .import-card p { margin-top:8px; font-size:14px; line-height:1.6; color:var(--dim); }
   .import-card .import-code-input { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; text-transform:uppercase; letter-spacing:.04em; }
   .import-card .import-verify-note { font-weight:700; color:var(--text); }
-  .trial-note { margin-top:16px; border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:10px 14px; font-size:13px; font-weight:600; color:var(--dim); }
+  .trial-note { margin-top:16px; display:flex; align-items:center; gap:12px; border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:10px 14px; font-size:13px; font-weight:600; color:var(--dim); line-height:1.5; }
   .trial-note b { color:var(--accent-text); }
+  .trial-note-text { flex:1; min-width:0; }
+  .buy-now-btn { flex-shrink:0; border-radius:999px; background:var(--accent); color:var(--on-accent); border:2px solid var(--border-strong); box-shadow:2px 2px 0 var(--shadow-hard); padding:8px 14px; font-size:13px; font-weight:800; min-height:38px; transition:transform .18s cubic-bezier(.34,1.8,.64,1); }
+  .buy-now-btn:active { transform:scale(.93); }
   .paused-code { margin-top:14px; border-radius:16px; background:var(--surface-2); padding:14px; text-align:center; }
   .paused-code .k { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
   .paused-code .v { margin-top:4px; font-size:24px; font-weight:800; letter-spacing:.06em; overflow-wrap:anywhere; }
@@ -2231,12 +2234,14 @@ function trialNoteHtml() {
   var st = subStatus(AUTH.subscription);
   if (st === "trial") {
     var d = daysLeft(AUTH.subscription);
-    return '<p class="trial-note anim-rise-blur">Teste grátis: <b>faltam ' + d + (d === 1 ? " dia" : " dias") +
-      "</b> (até " + fmtDateMs(subPaidUntilMs(AUTH.subscription)) + "). Depois, R$ 10/mês via Pix.</p>";
+    return '<div class="trial-note anim-rise-blur"><span class="trial-note-text">Teste grátis: <b>faltam ' + d + (d === 1 ? " dia" : " dias") +
+      "</b> (até " + fmtDateMs(subPaidUntilMs(AUTH.subscription)) + "). Depois, R$ 10/mês via Pix.</span>" +
+      '<button type="button" class="buy-now-btn" data-act="buy-now">Comprar agora</button></div>';
   }
   if (st === "active") {
-    return '<p class="trial-note anim-rise-blur">Acesso ativo até <b>' +
-      fmtDateMs(subPaidUntilMs(AUTH.subscription)) + "</b>.</p>";
+    return '<div class="trial-note anim-rise-blur"><span class="trial-note-text">Acesso ativo até <b>' +
+      fmtDateMs(subPaidUntilMs(AUTH.subscription)) + "</b>.</span>" +
+      '<button type="button" class="buy-now-btn" data-act="buy-now">Renovar agora</button></div>';
   }
   return "";
 }
@@ -2278,19 +2283,14 @@ function accessActive() {
   if (isAdmin()) return true;
   return subStatus(AUTH.subscription) === "trial" || subStatus(AUTH.subscription) === "active";
 }
-function screenPaused() {
+function pixPaymentHtml(note) {
   var sub = AUTH.subscription || {};
   var code = sub.code || accountCode(AUTH.uid);
   var name = (AUTH.profile && AUTH.profile.name) || sub.name || AUTH.name || "";
   var msg = "Olá, Jean! Já paguei o Finanças (R$ 10).\n" +
     "Nome: " + name + "\nE-mail: " + AUTH.email + "\nCódigo da conta: " + code;
   var whats = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
-  var html = '<div class="auth-wrap">' +
-    authHeroHtml("Acesso pausado", "Seus dados estão guardados.",
-      'Seu teste grátis de 7 dias terminou. Para continuar usando o Finanças, são <b>R$ 10 por mês</b> via Pix. Seus dados ficam guardados na sua conta.',
-      "R$ 10/mês") +
-    '<section class="auth-card bord anim-card" style="animation-delay:120ms">' +
-    '<div class="paused-code anim-row" style="animation-delay:280ms"><p class="k">Código da sua conta</p><p class="v">' + esc(code) + "</p></div>" +
+  return '<div class="paused-code anim-row" style="animation-delay:280ms"><p class="k">Código da sua conta</p><p class="v">' + esc(code) + "</p></div>" +
     '<div class="pix-box anim-row" style="animation-delay:360ms"><b>Pix de R$ 10,00</b>' +
     '<div class="pix-qr-wrap anim-pop" style="animation-delay:520ms">' + pixQrSvg() + "</div>" +
     '<p class="pix-qr-cap">Aponte a câmera do banco para o QR code<br>ou copie a chave abaixo.</p>' +
@@ -2298,7 +2298,32 @@ function screenPaused() {
     '<button type="button" class="wide-btn accent anim-row" style="animation-delay:600ms" data-act="copy-pix-key">Copiar chave Pix</button>' +
     '<button type="button" class="wide-btn anim-row" style="animation-delay:670ms" data-act="copy-pix-payload">Copiar Pix copia e cola (R$ 10)</button>' +
     '<a class="wide-btn accent anim-row" style="display:flex;align-items:center;justify-content:center;text-decoration:none;animation-delay:740ms" href="' + whats + '" target="_blank" rel="noopener">Já paguei — avisar no WhatsApp</a>' +
-    '<p class="auth-sub" style="font-size:13px;margin-top:14px">Depois de pagar, envie o comprovante no WhatsApp com o código da conta. A ativação é manual e vale por 30 dias.</p>';
+    '<p class="auth-sub" style="font-size:13px;margin-top:14px">' + note + "</p>";
+}
+function buySheetHtml() {
+  var st = subStatus(AUTH.subscription);
+  var until = fmtDateMs(subPaidUntilMs(AUTH.subscription));
+  var title = st === "active" ? "Renovar agora" : "Comprar agora";
+  var intro;
+  if (st === "active") {
+    intro = '<p class="sheet-sub">Seu acesso está ativo até <b>' + until + '</b>. Renovar agora soma <b>30 dias depois</b> dessa data — você não perde nenhum dia já pago.</p>';
+  } else {
+    var d = daysLeft(AUTH.subscription);
+    intro = '<p class="sheet-sub">Você ainda está nos <b>7 dias grátis</b> — faltam <b>' + d + (d === 1 ? " dia" : " dias") +
+      '</b> (até ' + until + '). <b>Pagar agora não corta seus dias grátis:</b> os 30 dias pagos somam depois do fim do teste.</p>';
+  }
+  var html = intro +
+    pixPaymentHtml("Depois de pagar, envie o comprovante no WhatsApp com o código da conta. A ativação é manual e vale por 30 dias, somados ao seu tempo restante.") +
+    '<button type="button" class="wide-btn" data-act="close-sheet">Agora não — continuar usando</button>';
+  return sheetHtml(title, html);
+}
+function screenPaused() {
+  var html = '<div class="auth-wrap">' +
+    authHeroHtml("Acesso pausado", "Seus dados estão guardados.",
+      'Seu teste grátis de 7 dias terminou. Para continuar usando o Finanças, são <b>R$ 10 por mês</b> via Pix. Seus dados ficam guardados na sua conta.',
+      "R$ 10/mês") +
+    '<section class="auth-card bord anim-card" style="animation-delay:120ms">' +
+    pixPaymentHtml("Depois de pagar, envie o comprovante no WhatsApp com o código da conta. A ativação é manual e vale por 30 dias.");
   if (AUTH.pausedError) html += '<p class="form-error" role="alert">' + esc(AUTH.pausedError) + "</p>";
   if (AUTH.pausedMsg) html += '<p class="form-ok" role="status">' + esc(AUTH.pausedMsg) + "</p>";
   html += '<button type="button" class="wide-btn" data-act="paused-refresh"' + (AUTH.pausedBusy ? " disabled" : "") + ">" +
@@ -2967,7 +2992,11 @@ function screenAjustes() {
       ? '<p class="form-ok" role="status">Jean: confirme seu e-mail para ativar o acesso grátis para sempre e o painel de contas.</p>'
       : "") +
     '<button type="button" class="wide-btn" data-act="sync-now">Sincronizar agora</button>' +
-    '<button type="button" class="wide-btn" data-act="theme">Mudar para tema ' + (claro() ? "escuro" : "claro") + "</button>";
+    '<button type="button" class="wide-btn" data-act="theme">Mudar para tema ' + (claro() ? "escuro" : "claro") + "</button>" +
+    (!isAdmin() && AUTH.subscription && (subStatus(AUTH.subscription) === "trial" || subStatus(AUTH.subscription) === "active")
+      ? '<button type="button" class="wide-btn accent" data-act="buy-now">' +
+        (subStatus(AUTH.subscription) === "active" ? "Renovar agora (R$ 10)" : "Comprar agora (R$ 10)") + "</button>"
+      : "");
   if (!AUTH.emailVerified) {
     html += '<button type="button" class="wide-btn" data-act="verify-email">Enviar e-mail de confirmação</button>' +
       '<button type="button" class="wide-btn" data-act="verify-refresh">Já confirmei, atualizar</button>';
@@ -3137,6 +3166,7 @@ function handleCloudAct(act, el) {
     return true;
   }
   if (act === "logout") { doLogout(); return true; }
+  if (act === "buy-now") { if (!isAdmin()) { S.sheet = { kind: "buy" }; renderSheet(); } return true; }
   if (act === "copy-pix-key") { copyText(PIX_KEY, "Chave Pix"); return true; }
   if (act === "copy-pix-payload") { copyText(pixPayload(), "Pix copia e cola"); return true; }
   if (act === "paused-refresh") {
@@ -3256,6 +3286,7 @@ function renderSheet() {
   else root.innerHTML = S.sheet.kind === "tx" ? txSheetHtml(S.sheet)
     : S.sheet.kind === "day" ? daySheetHtml(S.sheet)
     : S.sheet.kind === "delete-account" ? deleteAccountSheetHtml(S.sheet)
+    : S.sheet.kind === "buy" ? buySheetHtml()
     : goalSheetHtml(S.sheet);
   if (focusField) {
     var next = root.querySelector('[data-field="' + focusField + '"]');
