@@ -104,9 +104,9 @@
   .sub { margin-top: 2px; font-size: 14px; color: var(--dim); }
   .badge { margin-top: 6px; display: inline-block; border-radius: 999px; background: var(--surface-2); padding: 2px 8px; font-size: 11px; font-weight: 700; color: var(--accent-text); }
   .head-actions { display: flex; align-items: center; gap: 6px; }
-  .arrow-btn { display: flex; height: 36px; width: 36px; min-height: 36px; align-items: center; justify-content: center; border-radius: 999px; background: var(--surface); }
+  .arrow-btn { display: flex; height: 34px; width: 34px; min-height: 34px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--surface); }
   .arrow-btn:disabled { opacity: .35; }
-  .theme-btn { display: flex; height: 44px; width: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--surface); color: var(--text); }
+  .theme-btn { display: flex; height: 38px; width: 38px; min-height: 38px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--surface); color: var(--text); }
   .back-home { display: flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--surface); padding: 4px 10px 4px 6px; font-size: 12px; font-weight: 700; min-height: 32px; }
   .back-home .dot { display: flex; height: 18px; width: 18px; align-items: center; justify-content: center; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
   h2.screen { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
@@ -537,7 +537,7 @@ var ICONS = {
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   zap: '<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>'
 ,
-  settings: '<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1\"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.24.6.86 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   logout: '<path d=\"M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3\"/><path d=\"m16 17 5-5-5-5M21 12H9\"/>',
   copy: '<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>',
   shield: '<path d=\"M12 3l7 2.6V11c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V5.6z\"/><path d=\"m9 11.5 2.2 2.2L15.5 9\"/>',
@@ -758,9 +758,9 @@ function monthProjectRevenue() {
 
 /* ---------- peças partilhadas ---------- */
 function themeToggle() {
-  return '<button type="button" class="theme-btn bord-soft anim-pop" data-act="theme" aria-label="' +
-    (claro() ? "Mudar para tema escuro" : "Mudar para tema claro") + '">' +
-    icon(claro() ? "moon" : "sun", 20, 1.8) + "</button>";
+  var lbl = claro() ? "Tema escuro" : "Tema claro";
+  return '<button type="button" class="theme-btn bord-soft anim-pop" data-act="theme" aria-label="' + lbl +
+    '" title="' + lbl + '">' + icon(claro() ? "moon" : "sun", 18, 1.8) + "</button>";
 }
 function backHome() {
   return '<button type="button" class="back-home bord-soft anim-pop" data-act="go" data-tab="inicio" aria-label="Voltar para o início">' +
@@ -769,9 +769,9 @@ function backHome() {
 function monthArrows(size) {
   var isCurrent = S.month === monthKeyOf(new Date());
   return '<div class="head-actions" aria-label="Mês selecionado: ' + esc(monthLabel(S.month)) + '">' +
-    '<button type="button" class="arrow-btn bord-soft" data-act="month" data-delta="-1" aria-label="Mês anterior">' +
+    '<button type="button" class="arrow-btn bord-soft" data-act="month" data-delta="-1" aria-label="Mês anterior" title="Mês anterior">' +
     '<span style="display:flex;transform:rotate(180deg)">' + icon("chevronRight", size || 15) + "</span></button>" +
-    '<button type="button" class="arrow-btn bord-soft" data-act="month" data-delta="1" aria-label="Mês seguinte"' + (isCurrent ? " disabled" : "") + ">" +
+    '<button type="button" class="arrow-btn bord-soft" data-act="month" data-delta="1" aria-label="Mês seguinte" title="Mês seguinte"' + (isCurrent ? " disabled" : "") + ">" +
     icon("chevronRight", size || 15) + "</button></div>";
 }
 function actionChips(id, ariaLabel, items) {
@@ -1292,8 +1292,8 @@ function screenInicio() {
     '<p class="greet">' + splitText("Olá" + (firstName() ? ", " + firstName() : "")) + "</p>" +
     '<p class="sub">Seu dinheiro, sob controle</p>' +
     '<button type="button" class="badge sync-badge" data-act="go" data-tab="ajustes">' + esc(syncLabel()) + "</button>" +
-    '</div></div><div class="head-actions">' + monthArrows(15) +
-    '<button type="button" class="theme-btn bord-soft anim-pop" data-act="go" data-tab="ajustes" aria-label="Ajustes da conta">' + icon("settings", 20, 1.8) + "</button>" +
+    '</div></div><div class="head-actions">' + monthArrows(14) +
+    '<button type="button" class="theme-btn bord-soft anim-pop" data-act="go" data-tab="ajustes" aria-label="Ajustes" title="Ajustes">' + icon("settings", 18, 1.8) + "</button>" +
     themeToggle() + "</div></header>";
 
   var mainChips = [
