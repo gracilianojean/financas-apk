@@ -1753,7 +1753,8 @@ var AUTH = {
   setName: "", setMsg: "", setError: "",
   adminSubs: null, adminProfiles: null, adminLoading: false,
   adminQuery: "", adminMsg: "", adminError: "", adminBusyUid: "",
-  pausedMsg: "", pausedError: "", pausedBusy: false
+  pausedMsg: "", pausedError: "", pausedBusy: false,
+  trialBlocked: false, deviceHash: "", deviceSource: ""
 };
 function isJeanEmail() { return (AUTH.email || "").toLowerCase() === JEAN_EMAIL; }
 function isAdmin() { return isJeanEmail() && AUTH.emailVerified === true; }
@@ -1900,7 +1901,7 @@ function cacheKey() { return "fin-cache-" + AUTH.uid; }
 function queueKey() { return "fin-queue-" + AUTH.uid; }
 function saveCache() {
   if (!AUTH.uid) return;
-  lsSet(cacheKey(), { db: DB, snap: SNAP, profile: AUTH.profile, seeded: AUTH.seeded, subscription: AUTH.subscription, emailVerified: AUTH.emailVerified, chartModel: S.chartModel, chartPeriod: S.chartPeriod, lastSync: AUTH.lastSync, savedAt: Date.now() });
+  lsSet(cacheKey(), { db: DB, snap: SNAP, profile: AUTH.profile, seeded: AUTH.seeded, subscription: AUTH.subscription, trialBlocked: AUTH.trialBlocked, emailVerified: AUTH.emailVerified, chartModel: S.chartModel, chartPeriod: S.chartPeriod, lastSync: AUTH.lastSync, savedAt: Date.now() });
   lsSet(queueKey(), AUTH.queue);
 }
 function loadCache() {
@@ -1912,6 +1913,7 @@ function loadCache() {
   SNAP = c.snap || null;
   AUTH.profile = c.profile || AUTH.profile;
   if (c.subscription) AUTH.subscription = c.subscription;
+  if (typeof c.trialBlocked === "boolean") AUTH.trialBlocked = c.trialBlocked;
   if (typeof c.emailVerified === "boolean") AUTH.emailVerified = c.emailVerified;
   if (typeof c.seeded === "boolean") AUTH.seeded = c.seeded;
   if (c.lastSync) AUTH.lastSync = c.lastSync;
@@ -2250,7 +2252,87 @@ function trialNoteHtml() {
   return "";
 }
 function subscriptionPath(uid) { return "/subscriptions/" + encodeURIComponent(uid || AUTH.uid); }
-function trialDoc() {
+function trialClaimPath(hash) { return "/trialClaims/" + encodeURIComponent(hash); }
+/* ----- anti-abuso do teste gratis (um teste por aparelho) -----
+   APK: a ponte nativa devolve so o SHA-256 do Android ID + pacote
+   (o identificador bruto nunca sai do aparelho, sem permissao nova).
+   Site: ID de instalacao aleatorio guardado neste navegador +
+   impressao leve do navegador, tambem so em hash — mais fraco que
+   o APK (limpar o navegador troca o ID), dito sem rodeios. */
+var deviceIdentityPromise = null;
+function sha256Hex(text) {
+  var enc = new TextEncoder();
+  if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+    return crypto.subtle.digest("SHA-256", enc.encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("");
+    });
+  }
+  // Fallback deterministico (contexto sem crypto.subtle): expande um
+  // hash simples ate 64 hex. So para nao travar o fluxo; o caminho
+  // normal (https/APK) usa SHA-256 de verdade.
+  var out = "", seed = String(text);
+  while (out.length < 64) {
+    var h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (var i = 0; i < seed.length; i++) {
+      h1 = Math.imul(h1 ^ seed.charCodeAt(i), 0x01000193) >>> 0;
+      h2 = Math.imul(h2 + seed.charCodeAt(i), 31) >>> 0;
+    }
+    out += ("0000000" + h1.toString(16)).slice(-8) + ("0000000" + h2.toString(16)).slice(-8);
+    seed = seed + ":" + out;
+  }
+  return Promise.resolve(out.slice(0, 64));
+}
+function randomInstallId() {
+  try {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    if (window.crypto && crypto.getRandomValues) {
+      var a = new Uint8Array(16); crypto.getRandomValues(a);
+      return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    }
+  } catch (e) {}
+  return "inst-" + Date.now() + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
+function deviceIdentity() {
+  if (deviceIdentityPromise) return deviceIdentityPromise;
+  deviceIdentityPromise = Promise.resolve().then(function () {
+    var b = nativeBridge();
+    if (b && typeof b.deviceHash === "function") {
+      var h = "";
+      try { h = String(b.deviceHash() || ""); } catch (e) { h = ""; }
+      if (/^[a-f0-9]{64}$/.test(h)) return { hash: h, source: "android" };
+    }
+    var installId = lsGet("fin-installation-id");
+    if (!installId || typeof installId !== "string") {
+      installId = randomInstallId();
+      lsSet("fin-installation-id", installId);
+    }
+    var nav = window.navigator || {};
+    var scr = window.screen || {};
+    var tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    var fingerprint = [installId, nav.userAgent || "", nav.language || "",
+      nav.platform || "", scr.width || "", scr.height || "", tz,
+      nav.hardwareConcurrency || ""].join("|");
+    return sha256Hex("financas-trial-web-v1|" + fingerprint).then(function (hash) {
+      return { hash: hash, source: "web" };
+    });
+  }).then(function (id) {
+    AUTH.deviceHash = id.hash; AUTH.deviceSource = id.source;
+    return id;
+  });
+  return deviceIdentityPromise;
+}
+function trialClaimDoc(identity) {
+  return {
+    uid: AUTH.uid,
+    email: AUTH.email,
+    source: identity.source,
+    createdAt: { __ts: Date.now() }
+  };
+}
+function trialDoc(identity) {
   var now = Date.now();
   return {
     email: AUTH.email,
@@ -2258,27 +2340,104 @@ function trialDoc() {
     code: accountCode(AUTH.uid),
     paidUntil: { __ts: now + 7 * 86400000 },
     status: "trial",
+    deviceHash: identity.hash,
     createdAt: { __ts: now },
     updated_at: { __ts: now }
   };
 }
+function blockedTrialDoc(identity) {
+  var now = Date.now();
+  return {
+    email: AUTH.email,
+    name: AUTH.name || "",
+    code: accountCode(AUTH.uid),
+    paidUntil: { __ts: now },
+    status: "paused",
+    deviceHash: identity.hash,
+    createdAt: { __ts: now },
+    updated_at: { __ts: now }
+  };
+}
+/* Estado do registro do aparelho: "absent" (ninguem usou), "mine"
+   (esta conta) ou "other" (outra conta ja usou o teste aqui). As
+   regras so deixam ler o proprio registro; 403 = existe e e de
+   outra conta, 404 = ainda nao existe. */
+function checkTrialClaim(identity) {
+  return getDoc(trialClaimPath(identity.hash)).then(function (claim) {
+    if (!claim) return { state: "absent", claim: null };
+    return { state: claim.uid === AUTH.uid ? "mine" : "other", claim: claim };
+  }).catch(function (e) {
+    if (e && e.status === 403) return { state: "other", claim: null };
+    throw e;
+  });
+}
+function createTrialSubscription(identity) {
+  return patchDoc(subscriptionPath(), trialDoc(identity)).then(function () {
+    return getDoc(subscriptionPath());
+  }).then(function (created) {
+    AUTH.subscription = created;
+    AUTH.trialBlocked = false;
+    return created;
+  });
+}
+function createBlockedSubscription(identity) {
+  // Sem teste novo neste aparelho: a conta nasce pausada (codigo da
+  // conta visivel para o Jean ativar apos o Pix) e cai direto na
+  // tela de Comprar agora. Entrar e pagar continuam possiveis.
+  AUTH.trialBlocked = true;
+  return patchDoc(subscriptionPath(), blockedTrialDoc(identity)).then(function () {
+    return getDoc(subscriptionPath());
+  }).then(function (created) {
+    AUTH.subscription = created;
+    return created;
+  }).catch(function (e) {
+    return getDoc(subscriptionPath()).then(function (again) {
+      if (again) { AUTH.subscription = again; return again; }
+      throw e;
+    });
+  });
+}
+/* Conta antiga com assinatura ja existente (teste correndo ou paga):
+   registra o aparelho sem cortar nada. Se o registro ja for de
+   outra conta, o acesso atual continua como esta (grandfather). */
+function recordGrandfatherClaim(identity) {
+  return checkTrialClaim(identity).then(function (res) {
+    if (res.state !== "absent") return null;
+    return patchDoc(trialClaimPath(identity.hash), trialClaimDoc(identity))
+      .catch(function () { return null; });
+  }).catch(function () { return null; });
+}
 function ensureSubscription() {
-  if (isAdmin()) { AUTH.subscription = null; return Promise.resolve(null); }
+  if (isAdmin()) { AUTH.subscription = null; AUTH.trialBlocked = false; return Promise.resolve(null); }
   return getDoc(subscriptionPath()).then(function (sub) {
-    if (sub) { AUTH.subscription = sub; return sub; }
-    // Conta nova ou existente sem assinatura: cria o teste uma vez.
-    // As regras limitam paidUntil a no maximo 7 dias e impedem a
-    // conta de atualizar/apagar a assinatura depois.
-    return patchDoc(subscriptionPath(), trialDoc()).then(function () {
-      return getDoc(subscriptionPath());
-    }).then(function (created) {
-      AUTH.subscription = created;
-      return created;
-    }).catch(function (e) {
-      // Corrida (outro aparelho criou): reler antes de desistir.
-      return getDoc(subscriptionPath()).then(function (again) {
-        if (again) { AUTH.subscription = again; return again; }
-        throw e;
+    if (sub) {
+      AUTH.subscription = sub;
+      // Pausada sem nunca ter tido teste neste aparelho = bloqueada
+      // pelo anti-abuso; mantem a mensagem certa na tela pausada.
+      AUTH.trialBlocked = subStatus(sub) === "paused" && !!sub.deviceHash &&
+        sub.createdAt != null && subPaidUntilMs(sub) <= (typeof sub.createdAt === "number" ? sub.createdAt : Date.parse(sub.createdAt || "")) + 60000;
+      return deviceIdentity().then(recordGrandfatherClaim).then(function () { return sub; });
+    }
+    return deviceIdentity().then(function (identity) {
+      return checkTrialClaim(identity).then(function (res) {
+        if (res.state === "other") return createBlockedSubscription(identity);
+        if (res.state === "mine") return createTrialSubscription(identity);
+        // Primeiro teste neste aparelho: registra o aparelho e so
+        // depois cria o teste (as regras exigem o registro proprio).
+        return patchDoc(trialClaimPath(identity.hash), trialClaimDoc(identity))
+          .then(function () { return createTrialSubscription(identity); })
+          .catch(function (e) {
+            // Corrida: outra conta registrou o aparelho primeiro, ou
+            // a propria conta ja criou a assinatura noutro aparelho.
+            return getDoc(subscriptionPath()).then(function (again) {
+              if (again) { AUTH.subscription = again; return again; }
+              return checkTrialClaim(identity).then(function (res2) {
+                if (res2.state === "other") return createBlockedSubscription(identity);
+                if (res2.state === "mine") return createTrialSubscription(identity);
+                throw e;
+              });
+            });
+          });
       });
     });
   });
@@ -2340,7 +2499,9 @@ function guestBuySheetHtml() {
 function screenPaused() {
   var html = '<div class="auth-wrap">' +
     authHeroHtml("Acesso pausado", "Seus dados estão guardados.",
-      'Seu teste grátis de 7 dias terminou. Para continuar usando o Finanças, são <b>R$ 10 por mês</b> via Pix. Seus dados ficam guardados na sua conta.',
+      AUTH.trialBlocked
+        ? 'Este aparelho já usou os 7 dias grátis. Assine por <b>R$10/mês</b> para continuar.'
+        : 'Seu teste grátis de 7 dias terminou. Para continuar usando o Finanças, são <b>R$ 10 por mês</b> via Pix. Seus dados ficam guardados na sua conta.',
       "R$ 10/mês") +
     '<section class="auth-card bord anim-card" style="animation-delay:120ms">' +
     pixPaymentHtml("Depois de pagar, envie o comprovante no WhatsApp com o código da conta. A ativação é manual e vale por 30 dias.");
@@ -2980,7 +3141,7 @@ function screenAuth() {
   if (entrar) {
     html += '<button type="button" class="link-btn anim-row" style="animation-delay:560ms" data-act="auth-reset">Esqueci minha senha</button>';
   } else {
-    html += '<p class="auth-sub anim-row" style="font-size:13px;margin-top:14px;animation-delay:560ms">Ao criar a conta, começam seus <b>7 dias grátis</b> e enviamos um e-mail de confirmação. Depois são R$ 10/mês via Pix, sem renovação automática. Seus dados ficam só na sua conta.</p>';
+    html += '<p class="auth-sub anim-row" style="font-size:13px;margin-top:14px;animation-delay:560ms">Ao criar a conta, começam seus <b>7 dias grátis</b> e enviamos um e-mail de confirmação. Depois são R$ 10/mês via Pix, sem renovação automática. Seus dados ficam só na sua conta. Para evitar testes grátis repetidos, guardamos um código embaralhado (hash) deste aparelho — sem rastreio e sem anúncios.</p>';
   }
   html += '<div class="auth-trust" aria-label="Vantagens">' +
     '<span class="anim-pop" style="animation-delay:620ms">' + icon("zap", 13, 2.2) + '7 dias grátis</span>' +
@@ -3047,7 +3208,8 @@ function deleteAccountSheetHtml(f) {
   return sheetHtml("Excluir conta e dados",
     '<form data-form="delete-account" novalidate>' +
     '<p class="confirm-body">Isto apaga <b>para sempre</b> sua conta, lançamentos e metas' +
-    (isAdmin() ? " e dias de venda" : "") + ', no site e no app. Não tem volta.</p>' +
+    (isAdmin() ? " e dias de venda" : "") + ', no site e no app. Não tem volta.' +
+    (isAdmin() ? "" : ' O registro embaralhado deste aparelho continua guardado, para o teste grátis não recomeçar com outra conta aqui.') + '</p>' +
     '<div class="field"><label class="flabel" for="del-pass">Confirme sua senha</label>' +
     '<input class="finput" id="del-pass" type="password" data-cloud-field="delPassword" value="' + esc(f.password || "") + '" autocomplete="current-password"></div>' +
     '<div class="field"><label class="flabel" for="del-word">Escreva EXCLUIR para confirmar</label>' +
@@ -3073,7 +3235,7 @@ function reallyLogout() {
   AUTH.uid = null; AUTH.idToken = null; AUTH.refreshToken = null; AUTH.email = ""; AUTH.name = "";
   AUTH.profile = null; AUTH.seeded = null; AUTH.verifyNotice = ""; AUTH.subscription = null;
   AUTH.adminSubs = null; AUTH.adminProfiles = null; AUTH.adminQuery = ""; AUTH.adminMsg = ""; AUTH.adminError = "";
-  AUTH.pausedMsg = ""; AUTH.pausedError = "";
+  AUTH.pausedMsg = ""; AUTH.pausedError = ""; AUTH.trialBlocked = false;
   AUTH.queue = []; AUTH.sync = "idle"; AUTH.lastSync = null; AUTH.flushPromise = null; AUTH.processing = false;
   AUTH.importForm = { code: "", error: "", msg: "", busy: false };
   DB = emptyDB(); SNAP = null;
@@ -3199,7 +3361,10 @@ function handleCloudAct(act, el) {
     refreshSession().then(lookupUser).then(function () {
       return getDoc(subscriptionPath());
     }).then(function (sub) {
+      if (!sub && !isAdmin()) return ensureSubscription();
       AUTH.subscription = sub;
+      return sub;
+    }).then(function (sub) {
       AUTH.pausedBusy = false;
       if (accessActive()) { AUTH.pausedMsg = ""; return loadAccount(); }
       AUTH.pausedMsg = "Ainda consta pausado. Se você já pagou, envie o comprovante no WhatsApp com o código da conta.";
