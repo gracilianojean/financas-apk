@@ -1820,6 +1820,62 @@ function loadCache() {
   return true;
 }
 
+
+/* ----- Ponte nativa do APK (contorna CORS do WebView) -----
+   No APK a origem e https://app.financas.local; o preflight CORS para
+   identitytoolkit/firestore nao volta com Access-Control-Allow-Origin
+   para essa origem e o WebView bloqueia o fetch ("Failed to fetch"),
+   mesmo com OPTIONS liberado no shouldInterceptRequest. Por isso, no
+   APK as chamadas ao Firebase vao pela ponte nativa FinancasNative
+   (HTTPS nativo, hosts/metodos validados no lado Android). No site,
+   sem ponte, usa fetch normal. */
+var nativeReqSeq = 0;
+var nativeReqPending = {};
+window.__financasNativeCallback = function (id, status, body) {
+  var p = nativeReqPending[id];
+  if (!p) return;
+  delete nativeReqPending[id];
+  if (p.timer) clearTimeout(p.timer);
+  if (status < 0) { p.reject(new Error("Failed to fetch")); return; }
+  p.resolve({
+    ok: status >= 200 && status < 300,
+    status: status,
+    json: function () {
+      try { return Promise.resolve(JSON.parse(body || "{}")); }
+      catch (e) { return Promise.resolve({}); }
+    },
+    text: function () { return Promise.resolve(body || ""); }
+  });
+};
+function nativeBridge() {
+  try {
+    return (window.FinancasNative && typeof window.FinancasNative.request === "function")
+      ? window.FinancasNative : null;
+  } catch (e) { return null; }
+}
+function apiFetch(url, opts) {
+  opts = opts || {};
+  var bridge = nativeBridge();
+  if (!bridge) return fetch(url, opts);
+  return new Promise(function (resolve, reject) {
+    var id = "r" + (++nativeReqSeq) + "_" + Date.now();
+    nativeReqPending[id] = { resolve: resolve, reject: reject };
+    nativeReqPending[id].timer = setTimeout(function () {
+      if (nativeReqPending[id]) {
+        delete nativeReqPending[id];
+        reject(new Error("Failed to fetch"));
+      }
+    }, 45000);
+    try {
+      bridge.request(id, opts.method || "GET", url,
+        JSON.stringify(opts.headers || {}), opts.body || "");
+    } catch (e) {
+      delete nativeReqPending[id];
+      reject(new Error("Failed to fetch"));
+    }
+  });
+}
+
 /* ----- Auth REST ----- */
 function authUrl(action) { return "https://identitytoolkit.googleapis.com/v1/accounts:" + action + "?key=" + FB.apiKey; }
 function authError(code) {
@@ -1856,7 +1912,7 @@ function apiError(data, status) {
   return err;
 }
 function postJson(url, body) {
-  return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+  return apiFetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
       if (!r.ok) throw apiError(d, r.status);
       return d;
@@ -1872,7 +1928,7 @@ function setSession(d, email) {
 }
 function refreshSession() {
   if (!AUTH.refreshToken) return Promise.reject(new Error("sem sessão"));
-  return fetch("https://securetoken.googleapis.com/v1/token?key=" + FB.apiKey, {
+  return apiFetch("https://securetoken.googleapis.com/v1/token?key=" + FB.apiKey, {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(AUTH.refreshToken)
   }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
@@ -1903,7 +1959,7 @@ function fsBase() {
 }
 function fsFetch(method, path, body, retried) {
   return ensureToken().then(function () {
-    return fetch(fsBase() + path, {
+    return apiFetch(fsBase() + path, {
       method: method,
       headers: { "Authorization": "Bearer " + AUTH.idToken, "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined
