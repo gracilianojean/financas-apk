@@ -510,6 +510,31 @@
   @keyframes dl-bounce { 0%,100% { transform: translateY(-1.5px); } 50% { transform: translateY(2px); } }
   @keyframes dl-pulse { 0%,100% { box-shadow: 3px 3px 0 var(--shadow-hard), 0 0 0 0 var(--shadow-hard); } 50% { box-shadow: 3px 3px 0 var(--shadow-hard), 0 0 0 7px transparent; } }
   @keyframes dl-shine { 0%,55% { left: -70px; } 85%,100% { left: calc(100% + 30px); } }
+
+  /* ---------- Efeito granulado suave (só textura, sem imagem/cores novas) ---------- */
+  :root {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.25'/%3E%3C/svg%3E");
+    --grain-opacity: .03;
+    --grain-blend: overlay;
+  }
+  [data-theme="claro"] { --grain-opacity: .025; --grain-blend: multiply; }
+  /* camada de fundo: granulado sobre o fundo, atrás de todo o conteúdo */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0;
+    background-image: var(--grain); background-size: 180px 180px;
+    opacity: var(--grain-opacity); mix-blend-mode: var(--grain-blend);
+    pointer-events: none;
+  }
+  #app { position: relative; z-index: 1; background: transparent; }
+  /* granulado mais presente no hero e nos cards (fundo, não sobre o texto) */
+  .auth-hero, .card, .auth-card, .auth-price, .set-card, .sheet,
+  .combined-card, .stat, .since, .goal, .empty, .notice, .import-card,
+  .txrow, .dayrow, .chips {
+    background-image: var(--grain); background-size: 180px 180px;
+    background-blend-mode: var(--grain-blend);
+  }
+  .auth-hero { background-image: var(--grain); background-size: 180px 180px; }
+  @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 </style>
 </head>
 <body>
