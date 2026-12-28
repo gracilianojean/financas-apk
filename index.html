@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#0b0f16" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2794%27%20height%3D%2794%27%20rx%3D%2724%27%20fill%3D%27%23050a0e%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M24%2072V36l20%2020%2014-14%27%20fill%3D%27none%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%2711%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M56%2044%2076%2026M62%2025h15v15%27%20fill%3D%27none%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%278%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M68%2050v22%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%2711%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2794%27%20height%3D%2794%27%20rx%3D%2724%27%20fill%3D%27%23050a0e%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M24%2072V36l20%2020%2014-14%27%20fill%3D%27none%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%2711%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M56%2044%2076%2026M62%2025h15v15%27%20fill%3D%27none%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%278%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M68%2050v22%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%2711%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E" />
-<meta name="description" content="Mevl Finanças — seu dinheiro, organizado. 7 dias grátis, depois R$ 10/mês via Pix." />
+<meta name="description" content="Mevl Finanças — seu dinheiro, organizado. Grátis para sempre, com ou sem conta." />
 <meta property="og:title" content="Mevl Finanças" />
-<meta property="og:description" content="Seu dinheiro, organizado. 7 dias grátis, depois R$ 10/mês via Pix." />
+<meta property="og:description" content="Seu dinheiro, organizado. Grátis para sempre, com ou sem conta." />
 <meta name="apple-mobile-web-app-title" content="Mevl Finanças" />
 <title>Mevl Finanças</title>
 <style>
@@ -397,27 +397,15 @@
   .import-card p { margin-top:8px; font-size:14px; line-height:1.6; color:var(--dim); }
   .import-card .import-code-input { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; text-transform:uppercase; letter-spacing:.04em; }
   .import-card .import-verify-note { font-weight:700; color:var(--text); }
-  .trial-note { margin-top:16px; display:flex; align-items:center; gap:12px; border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:10px 14px; font-size:13px; font-weight:600; color:var(--dim); line-height:1.5; }
-  .trial-note b { color:var(--accent-text); }
-  .trial-note-text { flex:1; min-width:0; }
-  .buy-now-btn { flex-shrink:0; border-radius:999px; background:var(--accent); color:var(--on-accent); border:2px solid var(--border-strong); box-shadow:2px 2px 0 var(--shadow-hard); padding:8px 14px; font-size:13px; font-weight:800; min-height:38px; transition:transform .18s cubic-bezier(.34,1.8,.64,1); }
-  .buy-now-btn:active { transform:scale(.93); }
-  .paused-code { margin-top:14px; border-radius:16px; background:var(--surface-2); padding:14px; text-align:center; }
-  .paused-code .k { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
-  .paused-code .v { margin-top:4px; font-size:24px; font-weight:800; letter-spacing:.06em; overflow-wrap:anywhere; }
+  .apoie-note { margin-top:16px; display:flex; align-items:center; gap:12px; border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:10px 14px; font-size:13px; font-weight:600; color:var(--dim); line-height:1.5; }
+  .apoie-note b { color:var(--accent-text); }
+  .apoie-note-text { flex:1; min-width:0; }
+  .apoie-btn { flex-shrink:0; border-radius:999px; background:var(--accent); color:var(--on-accent); border:2px solid var(--border-strong); box-shadow:2px 2px 0 var(--shadow-hard); padding:8px 14px; font-size:13px; font-weight:800; min-height:38px; transition:transform .18s cubic-bezier(.34,1.8,.64,1); }
+  .apoie-btn:active { transform:scale(.93); }
   .pix-box { margin-top:14px; border-radius:16px; background:var(--surface-2); padding:14px; font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
   .pix-qr-wrap { margin:12px auto 10px; width:min(228px,72vw); }
   .pix-qr { display:block; width:100%; height:auto; background:#fff; border:1px solid var(--border); border-radius:12px; }
   .pix-qr-cap { text-align:center; font-size:13px; color:var(--dim); line-height:1.5; }
-  .admin-counts { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .admin-counts span { border-radius:999px; background:var(--surface-2); padding:6px 12px; font-size:13px; font-weight:700; }
-  .admin-row { border-top:1px solid var(--border); padding:14px 0; }
-  .admin-row .who { font-weight:800; overflow-wrap:anywhere; }
-  .admin-row .meta { margin-top:3px; font-size:13px; line-height:1.55; color:var(--dim); overflow-wrap:anywhere; }
-  .admin-acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-  .admin-acts button { border-radius:999px; padding:9px 14px; font-size:13px; font-weight:700; min-height:40px; background:var(--surface-2); color:var(--text); }
-  .admin-acts button.accent { background:var(--accent); color:var(--on-accent); }
-  .admin-acts button.danger { background:var(--danger-bg); color:var(--danger-text); }
   @media (prefers-reduced-motion: reduce) { .bar-row .fill { transition:none; } }
 
 
@@ -458,10 +446,10 @@
   .auth-chart .bar { fill:var(--accent); opacity:.28; transform-box:fill-box; transform-origin:bottom; animation:auth-chart-bar .8s cubic-bezier(.34,1.35,.64,1) backwards; }
   .auth-chart .line { fill:none; stroke:var(--accent); stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:430; stroke-dashoffset:430; animation:auth-draw 1.65s cubic-bezier(.22,1,.36,1) .35s forwards; }
   .auth-chart .dot { fill:var(--surface); stroke:var(--accent); stroke-width:3; transform-box:fill-box; transform-origin:center; animation:pop-spring .5s cubic-bezier(.34,1.6,.64,1) backwards; }
-  .auth-price { margin-top:12px; display:flex; align-items:center; gap:12px; border-radius:24px; background:var(--surface); padding:14px 16px; }
-  .auth-price-text { flex:1; min-width:0; font-size:14px; font-weight:700; line-height:1.45; color:var(--dim); }
-  .auth-price-text b { color:var(--accent-text); }
-  .auth-price .buy-now-btn { min-height:42px; padding:9px 16px; font-size:14px; animation:pop-spring .55s cubic-bezier(.34,1.45,.64,1) .65s backwards; }
+  .auth-free { margin-top:12px; display:flex; align-items:center; gap:12px; border-radius:24px; background:var(--surface); padding:14px 16px; }
+  .auth-free-text { flex:1; min-width:0; font-size:14px; font-weight:700; line-height:1.45; color:var(--dim); }
+  .auth-free-text b { color:var(--accent-text); }
+  .auth-free .apoie-btn { min-height:42px; padding:9px 16px; font-size:14px; animation:pop-spring .55s cubic-bezier(.34,1.45,.64,1) .65s backwards; }
   .auth-card { margin-top:12px; padding:20px; }
   .auth-seg { margin-top:0; background:var(--surface-2); }
   .auth-seg .chip { min-height:46px; font-size:14px; font-weight:800; padding:6px; }
@@ -527,7 +515,7 @@
   }
   #app { position: relative; z-index: 1; background: transparent; }
   /* granulado mais presente no hero e nos cards (fundo, não sobre o texto) */
-  .auth-hero, .card, .auth-card, .auth-price, .set-card, .sheet,
+  .auth-hero, .card, .auth-card, .auth-free, .set-card, .sheet,
   .combined-card, .stat, .since, .goal, .empty, .notice, .import-card,
   .txrow, .dayrow, .chips {
     background-image: var(--grain); background-size: 180px 180px;
@@ -737,7 +725,7 @@ window.__financasBack = function () {
   return false;
 };
 function avatarHtml() {
-  var n = ((AUTH.profile && AUTH.profile.name) || AUTH.name || AUTH.email || "?").trim();
+  var n = ((AUTH.profile && AUTH.profile.name) || AUTH.name || AUTH.email || "M").trim();
   return '<span class="avatar bord-soft anim-pop" aria-hidden="true">' + esc((n.charAt(0) || "?").toUpperCase()) + "</span>";
 }
 function splitText(text) {
@@ -1352,7 +1340,7 @@ function screenInicio() {
     actionChips("main", "Ações rápidas", mainChips) + "</div>";
 
   html += balanceChart();
-  html += trialNoteHtml();
+  html += apoieNoteHtml();
   html += importCardHtml();
   html += '<p class="insight anim-rise-blur" style="animation-delay:200ms">' + esc(insight) + "</p>";
 
@@ -1778,46 +1766,22 @@ var FB = {
 var SEED_PACK = {"v":1,"salt":"5Tu9uJ55VB4uooPfYBTOAQ==","iv":"Bh9gbhEopwaooVCg","iterations":210000,"data":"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"};
 var JEAN_EMAIL = "jeansacramentograciliano@gmail.com";
 var PIX_KEY = "jeansacramentograciliano@gmail.com";
-var WHATSAPP_NUMBER = "5571996180446";
 var AUTH = {
   state: "boot", uid: null, email: "", name: "", emailVerified: false,
   idToken: null, tokenExp: 0, refreshToken: null,
-  profile: null, seeded: null, verifyNotice: "", subscription: null,
+  profile: null, seeded: null, verifyNotice: "", guest: false,
   sync: "idle", queue: [], processing: false, flushPromise: null, lastSync: null,
   form: { mode: "entrar", name: "", email: "", password: "", error: "", msg: "", busy: false, showPassword: false },
   importForm: { code: "", error: "", msg: "", busy: false },
   backupMsg: "", backupError: "",
   setName: "", setMsg: "", setError: "",
-  adminSubs: null, adminProfiles: null, adminLoading: false,
-  adminQuery: "", adminMsg: "", adminError: "", adminBusyUid: "",
-  pausedMsg: "", pausedError: "", pausedBusy: false,
-  trialBlocked: false, deviceHash: "", deviceSource: ""
 };
 function isJeanEmail() { return (AUTH.email || "").toLowerCase() === JEAN_EMAIL; }
 function isAdmin() { return isJeanEmail() && AUTH.emailVerified === true; }
-function accountCode(uid) {
-  var clean = String(uid || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-  return "FIN-" + (clean.slice(0, 8) || "CONTA");
-}
-function subPaidUntilMs(sub) {
-  if (!sub) return 0;
-  var v = sub.paidUntil;
-  if (typeof v === "number") return v;
-  var t = Date.parse(v || "");
-  return isNaN(t) ? 0 : t;
-}
-function subStatus(sub, now) {
-  if (!sub) return "none";
-  if (subPaidUntilMs(sub) <= (now || Date.now())) return "paused";
-  return sub.status === "trial" ? "trial" : "active";
-}
-function daysLeft(sub, now) {
-  return Math.max(0, Math.ceil((subPaidUntilMs(sub) - (now || Date.now())) / 86400000));
-}
-function fmtDateMs(ms) {
-  if (!ms) return "—";
-  var d = new Date(ms);
-  return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear();
+/* Pix livre do "Apoie o projeto": sem valor fixo, chave do Jean.
+   Mesmo payload ja publicado e decode-verificado no Entrelinhas/Utilie. */
+function pixPayload() {
+  return "00020101021126560014br.gov.bcb.pix0134jeansacramentograciliano@gmail.com5204000053039865802BR5922JEAN DE S S GRACILIANO6008CANDEIAS62070503***6304F4E9";
 }
 function crc16(str) {
   var crc = 0xFFFF;
@@ -1829,19 +1793,11 @@ function crc16(str) {
   return ("0000" + crc.toString(16).toUpperCase()).slice(-4);
 }
 function pixField(id, value) { return id + pad(value.length) + value; }
-function pixPayload() {
-  var merchant = pixField("00", "BR.GOV.BCB.PIX") + pixField("01", PIX_KEY);
-  var payload = pixField("00", "01") + pixField("01", "11") + pixField("26", merchant) +
-    pixField("52", "0000") + pixField("53", "986") + pixField("54", "10.00") +
-    pixField("58", "BR") + pixField("59", "JEAN GRACILIANO") + pixField("60", "CANDEIAS") +
-    pixField("62", pixField("05", "***")) + "6304";
-  return payload + crc16(payload);
-}
 /* QR code do Pix acima, gerado localmente (SVG embutido, sem servico
    externo) a partir do payload exato de pixPayload() e conferido por
    decodificacao: chave do Jean, R$ 10,00, CRC16 valido. Se a chave ou o
    valor mudarem, regenerar este SVG. */
-var PIX_QR_SVG = '<svg class="pix-qr" viewBox="0 0 57 57" role="img" aria-label="QR code Pix de R$ 10,00 para Jean Graciliano" xmlns="http://www.w3.org/2000/svg"><rect width="57" height="57" fill="#fff"/><path d="M4 4h7v1h-7zM15 4h1v1h-1zM21 4h1v1h-1zM23 4h1v1h-1zM28 4h1v1h-1zM31 4h2v1h-2zM34 4h1v1h-1zM39 4h3v1h-3zM44 4h1v1h-1zM46 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h3v1h-3zM18 5h1v1h-1zM21 5h1v1h-1zM23 5h3v1h-3zM28 5h1v1h-1zM30 5h4v1h-4zM37 5h1v1h-1zM39 5h2v1h-2zM42 5h3v1h-3zM46 5h1v1h-1zM52 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h2v1h-2zM17 6h4v1h-4zM23 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM32 6h1v1h-1zM34 6h3v1h-3zM39 6h1v1h-1zM43 6h2v1h-2zM46 6h1v1h-1zM48 6h3v1h-3zM52 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h5v1h-5zM20 7h2v1h-2zM26 7h1v1h-1zM28 7h1v1h-1zM30 7h2v1h-2zM37 7h2v1h-2zM40 7h1v1h-1zM43 7h1v1h-1zM46 7h1v1h-1zM48 7h3v1h-3zM52 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h2v1h-2zM17 8h1v1h-1zM21 8h2v1h-2zM25 8h6v1h-6zM34 8h2v1h-2zM37 8h1v1h-1zM39 8h3v1h-3zM46 8h1v1h-1zM48 8h3v1h-3zM52 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM16 9h2v1h-2zM20 9h1v1h-1zM22 9h2v1h-2zM26 9h1v1h-1zM30 9h1v1h-1zM35 9h1v1h-1zM38 9h5v1h-5zM46 9h1v1h-1zM52 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM40 10h1v1h-1zM42 10h1v1h-1zM44 10h1v1h-1zM46 10h7v1h-7zM12 11h1v1h-1zM15 11h5v1h-5zM22 11h2v1h-2zM26 11h1v1h-1zM30 11h3v1h-3zM34 11h1v1h-1zM36 11h2v1h-2zM39 11h1v1h-1zM41 11h3v1h-3zM4 12h1v1h-1zM6 12h5v1h-5zM14 12h2v1h-2zM17 12h1v1h-1zM20 12h1v1h-1zM25 12h6v1h-6zM33 12h3v1h-3zM37 12h5v1h-5zM44 12h1v1h-1zM46 12h5v1h-5zM5 13h2v1h-2zM8 13h2v1h-2zM11 13h1v1h-1zM13 13h1v1h-1zM16 13h1v1h-1zM18 13h6v1h-6zM27 13h1v1h-1zM29 13h1v1h-1zM33 13h3v1h-3zM39 13h1v1h-1zM41 13h1v1h-1zM43 13h1v1h-1zM45 13h2v1h-2zM48 13h2v1h-2zM5 14h3v1h-3zM10 14h1v1h-1zM13 14h1v1h-1zM15 14h3v1h-3zM24 14h1v1h-1zM28 14h1v1h-1zM32 14h1v1h-1zM36 14h5v1h-5zM42 14h2v1h-2zM46 14h4v1h-4zM51 14h2v1h-2zM4 15h1v1h-1zM6 15h2v1h-2zM11 15h3v1h-3zM17 15h1v1h-1zM20 15h1v1h-1zM28 15h1v1h-1zM31 15h1v1h-1zM35 15h1v1h-1zM37 15h1v1h-1zM39 15h1v1h-1zM42 15h2v1h-2zM46 15h4v1h-4zM4 16h5v1h-5zM10 16h1v1h-1zM13 16h4v1h-4zM19 16h7v1h-7zM27 16h3v1h-3zM34 16h2v1h-2zM40 16h1v1h-1zM44 16h3v1h-3zM50 16h1v1h-1zM4 17h1v1h-1zM7 17h2v1h-2zM12 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM25 17h1v1h-1zM29 17h1v1h-1zM31 17h2v1h-2zM34 17h1v1h-1zM36 17h2v1h-2zM39 17h2v1h-2zM43 17h1v1h-1zM46 17h2v1h-2zM49 17h3v1h-3zM4 18h3v1h-3zM8 18h1v1h-1zM10 18h3v1h-3zM16 18h3v1h-3zM20 18h2v1h-2zM24 18h2v1h-2zM30 18h1v1h-1zM32 18h2v1h-2zM38 18h5v1h-5zM45 18h1v1h-1zM47 18h1v1h-1zM52 18h1v1h-1zM4 19h2v1h-2zM7 19h3v1h-3zM11 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM22 19h2v1h-2zM25 19h1v1h-1zM30 19h9v1h-9zM40 19h1v1h-1zM42 19h3v1h-3zM46 19h1v1h-1zM48 19h1v1h-1zM52 19h1v1h-1zM4 20h3v1h-3zM8 20h1v1h-1zM10 20h1v1h-1zM15 20h1v1h-1zM18 20h1v1h-1zM20 20h4v1h-4zM26 20h4v1h-4zM31 20h1v1h-1zM33 20h1v1h-1zM39 20h2v1h-2zM43 20h5v1h-5zM49 20h1v1h-1zM52 20h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM8 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM22 21h2v1h-2zM25 21h2v1h-2zM32 21h1v1h-1zM34 21h1v1h-1zM36 21h1v1h-1zM40 21h2v1h-2zM45 21h5v1h-5zM52 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h3v1h-3zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h6v1h-6zM27 22h1v1h-1zM29 22h3v1h-3zM33 22h1v1h-1zM37 22h1v1h-1zM39 22h2v1h-2zM49 22h1v1h-1zM51 22h2v1h-2zM4 23h2v1h-2zM8 23h1v1h-1zM12 23h1v1h-1zM14 23h2v1h-2zM17 23h3v1h-3zM22 23h2v1h-2zM27 23h2v1h-2zM30 23h1v1h-1zM32 23h2v1h-2zM35 23h3v1h-3zM39 23h1v1h-1zM43 23h1v1h-1zM46 23h4v1h-4zM51 23h1v1h-1zM6 24h2v1h-2zM9 24h3v1h-3zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM23 24h2v1h-2zM27 24h2v1h-2zM30 24h2v1h-2zM37 24h1v1h-1zM40 24h2v1h-2zM44 24h2v1h-2zM50 24h1v1h-1zM52 24h1v1h-1zM5 25h3v1h-3zM9 25h1v1h-1zM11 25h5v1h-5zM17 25h1v1h-1zM20 25h1v1h-1zM26 25h1v1h-1zM31 25h4v1h-4zM37 25h1v1h-1zM40 25h1v1h-1zM43 25h1v1h-1zM46 25h1v1h-1zM51 25h1v1h-1zM4 26h14v1h-14zM21 26h1v1h-1zM24 26h1v1h-1zM26 26h6v1h-6zM34 26h1v1h-1zM38 26h1v1h-1zM40 26h9v1h-9zM52 26h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM12 27h2v1h-2zM16 27h2v1h-2zM19 27h1v1h-1zM21 27h1v1h-1zM26 27h1v1h-1zM30 27h4v1h-4zM36 27h2v1h-2zM41 27h1v1h-1zM43 27h2v1h-2zM48 27h1v1h-1zM52 27h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM20 28h2v1h-2zM23 28h4v1h-4zM28 28h1v1h-1zM30 28h1v1h-1zM35 28h1v1h-1zM39 28h3v1h-3zM43 28h2v1h-2zM46 28h1v1h-1zM48 28h5v1h-5zM4 29h1v1h-1zM8 29h1v1h-1zM12 29h1v1h-1zM18 29h1v1h-1zM20 29h3v1h-3zM26 29h1v1h-1zM30 29h1v1h-1zM32 29h3v1h-3zM39 29h1v1h-1zM41 29h1v1h-1zM43 29h2v1h-2zM48 29h2v1h-2zM5 30h1v1h-1zM7 30h8v1h-8zM17 30h1v1h-1zM21 30h3v1h-3zM26 30h5v1h-5zM35 30h5v1h-5zM42 30h1v1h-1zM44 30h6v1h-6zM51 30h2v1h-2zM4 31h1v1h-1zM9 31h1v1h-1zM13 31h1v1h-1zM17 31h1v1h-1zM19 31h1v1h-1zM21 31h2v1h-2zM25 31h1v1h-1zM27 31h1v1h-1zM30 31h3v1h-3zM34 31h1v1h-1zM37 31h1v1h-1zM39 31h1v1h-1zM41 31h1v1h-1zM45 31h1v1h-1zM49 31h1v1h-1zM52 31h1v1h-1zM5 32h1v1h-1zM7 32h2v1h-2zM10 32h2v1h-2zM18 32h4v1h-4zM25 32h1v1h-1zM27 32h1v1h-1zM31 32h1v1h-1zM34 32h2v1h-2zM37 32h1v1h-1zM40 32h1v1h-1zM42 32h2v1h-2zM45 32h1v1h-1zM50 32h3v1h-3zM4 33h1v1h-1zM6 33h1v1h-1zM11 33h1v1h-1zM13 33h1v1h-1zM15 33h2v1h-2zM18 33h1v1h-1zM22 33h2v1h-2zM25 33h2v1h-2zM28 33h5v1h-5zM34 33h1v1h-1zM37 33h1v1h-1zM43 33h1v1h-1zM45 33h1v1h-1zM47 33h1v1h-1zM50 33h2v1h-2zM4 34h1v1h-1zM6 34h1v1h-1zM9 34h4v1h-4zM15 34h1v1h-1zM17 34h3v1h-3zM21 34h3v1h-3zM25 34h2v1h-2zM29 34h1v1h-1zM33 34h1v1h-1zM35 34h1v1h-1zM37 34h8v1h-8zM46 34h2v1h-2zM49 34h1v1h-1zM52 34h1v1h-1zM4 35h1v1h-1zM8 35h2v1h-2zM12 35h1v1h-1zM15 35h2v1h-2zM18 35h2v1h-2zM22 35h1v1h-1zM24 35h2v1h-2zM27 35h2v1h-2zM32 35h1v1h-1zM34 35h4v1h-4zM40 35h1v1h-1zM45 35h1v1h-1zM52 35h1v1h-1zM5 36h1v1h-1zM7 36h2v1h-2zM10 36h3v1h-3zM19 36h3v1h-3zM25 36h2v1h-2zM28 36h1v1h-1zM30 36h2v1h-2zM34 36h1v1h-1zM39 36h6v1h-6zM46 36h4v1h-4zM4 37h1v1h-1zM6 37h1v1h-1zM11 37h1v1h-1zM16 37h1v1h-1zM18 37h1v1h-1zM20 37h4v1h-4zM25 37h1v1h-1zM27 37h3v1h-3zM31 37h1v1h-1zM34 37h1v1h-1zM36 37h1v1h-1zM41 37h1v1h-1zM46 37h1v1h-1zM49 37h1v1h-1zM52 37h1v1h-1zM4 38h1v1h-1zM6 38h9v1h-9zM16 38h7v1h-7zM25 38h5v1h-5zM31 38h1v1h-1zM33 38h1v1h-1zM35 38h1v1h-1zM39 38h1v1h-1zM43 38h1v1h-1zM46 38h1v1h-1zM49 38h1v1h-1zM51 38h2v1h-2zM7 39h1v1h-1zM9 39h1v1h-1zM12 39h3v1h-3zM16 39h3v1h-3zM20 39h2v1h-2zM27 39h2v1h-2zM30 39h1v1h-1zM33 39h5v1h-5zM39 39h1v1h-1zM44 39h2v1h-2zM49 39h1v1h-1zM51 39h2v1h-2zM4 40h1v1h-1zM10 40h1v1h-1zM12 40h1v1h-1zM14 40h3v1h-3zM18 40h2v1h-2zM21 40h5v1h-5zM33 40h1v1h-1zM37 40h1v1h-1zM40 40h2v1h-2zM43 40h1v1h-1zM46 40h3v1h-3zM50 40h1v1h-1zM52 40h1v1h-1zM6 41h3v1h-3zM12 41h1v1h-1zM15 41h2v1h-2zM19 41h1v1h-1zM22 41h1v1h-1zM25 41h1v1h-1zM28 41h2v1h-2zM31 41h4v1h-4zM37 41h1v1h-1zM40 41h1v1h-1zM45 41h1v1h-1zM47 41h1v1h-1zM49 41h1v1h-1zM51 41h1v1h-1zM5 42h1v1h-1zM9 42h2v1h-2zM12 42h2v1h-2zM15 42h1v1h-1zM18 42h2v1h-2zM23 42h1v1h-1zM28 42h1v1h-1zM31 42h1v1h-1zM34 42h1v1h-1zM38 42h9v1h-9zM48 42h1v1h-1zM52 42h1v1h-1zM5 43h3v1h-3zM11 43h8v1h-8zM21 43h1v1h-1zM23 43h1v1h-1zM26 43h2v1h-2zM29 43h5v1h-5zM36 43h2v1h-2zM41 43h2v1h-2zM45 43h1v1h-1zM47 43h2v1h-2zM52 43h1v1h-1zM4 44h3v1h-3zM10 44h2v1h-2zM13 44h5v1h-5zM20 44h1v1h-1zM22 44h3v1h-3zM26 44h5v1h-5zM33 44h1v1h-1zM35 44h1v1h-1zM38 44h3v1h-3zM42 44h9v1h-9zM52 44h1v1h-1zM12 45h2v1h-2zM16 45h3v1h-3zM20 45h1v1h-1zM22 45h1v1h-1zM25 45h2v1h-2zM30 45h2v1h-2zM33 45h3v1h-3zM40 45h2v1h-2zM44 45h1v1h-1zM48 45h2v1h-2zM51 45h1v1h-1zM4 46h7v1h-7zM13 46h3v1h-3zM19 46h3v1h-3zM26 46h1v1h-1zM28 46h1v1h-1zM30 46h2v1h-2zM34 46h1v1h-1zM36 46h9v1h-9zM46 46h1v1h-1zM48 46h2v1h-2zM52 46h1v1h-1zM4 47h1v1h-1zM10 47h1v1h-1zM12 47h3v1h-3zM17 47h1v1h-1zM20 47h1v1h-1zM22 47h1v1h-1zM25 47h2v1h-2zM30 47h1v1h-1zM34 47h3v1h-3zM38 47h2v1h-2zM41 47h1v1h-1zM43 47h2v1h-2zM48 47h2v1h-2zM51 47h1v1h-1zM4 48h1v1h-1zM6 48h3v1h-3zM10 48h1v1h-1zM12 48h2v1h-2zM15 48h2v1h-2zM18 48h2v1h-2zM21 48h10v1h-10zM37 48h2v1h-2zM40 48h2v1h-2zM43 48h6v1h-6zM50 48h1v1h-1zM52 48h1v1h-1zM4 49h1v1h-1zM6 49h3v1h-3zM10 49h1v1h-1zM12 49h2v1h-2zM15 49h1v1h-1zM20 49h2v1h-2zM26 49h1v1h-1zM30 49h1v1h-1zM32 49h4v1h-4zM37 49h1v1h-1zM44 49h1v1h-1zM46 49h7v1h-7zM4 50h1v1h-1zM6 50h3v1h-3zM10 50h1v1h-1zM12 50h1v1h-1zM15 50h1v1h-1zM18 50h1v1h-1zM23 50h2v1h-2zM26 50h1v1h-1zM28 50h1v1h-1zM30 50h1v1h-1zM32 50h1v1h-1zM34 50h1v1h-1zM38 50h1v1h-1zM40 50h4v1h-4zM46 50h1v1h-1zM4 51h1v1h-1zM10 51h1v1h-1zM18 51h1v1h-1zM20 51h1v1h-1zM25 51h2v1h-2zM32 51h6v1h-6zM40 51h1v1h-1zM43 51h2v1h-2zM46 51h1v1h-1zM48 51h1v1h-1zM52 51h1v1h-1zM4 52h7v1h-7zM12 52h2v1h-2zM15 52h1v1h-1zM18 52h1v1h-1zM22 52h1v1h-1zM24 52h2v1h-2zM28 52h4v1h-4zM33 52h2v1h-2zM38 52h4v1h-4zM45 52h1v1h-1zM49 52h1v1h-1zM51 52h2v1h-2z" fill="#000"/></svg>';
+var PIX_QR_SVG = '<svg class="pix-qr" viewBox="-4 -4 53 53" role="img" aria-label="QR code Pix de valor livre para Jean Graciliano" xmlns="http://www.w3.org/2000/svg"><rect x="-4" y="-4" width="53" height="53" fill="#fff"/><path d="M0 0h7v1h-7zM9 0h3v1h-3zM17 0h1v1h-1zM25 0h1v1h-1zM29 0h4v1h-4zM36 0h1v1h-1zM38 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM12 1h4v1h-4zM17 1h1v1h-1zM19 1h3v1h-3zM23 1h2v1h-2zM26 1h1v1h-1zM33 1h1v1h-1zM35 1h1v1h-1zM38 1h1v1h-1zM44 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h1v1h-1zM14 2h1v1h-1zM18 2h2v1h-2zM23 2h5v1h-5zM30 2h1v1h-1zM32 2h2v1h-2zM35 2h1v1h-1zM38 2h1v1h-1zM40 2h3v1h-3zM44 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h3v1h-3zM15 3h4v1h-4zM20 3h2v1h-2zM23 3h2v1h-2zM26 3h1v1h-1zM30 3h1v1h-1zM33 3h1v1h-1zM35 3h2v1h-2zM38 3h1v1h-1zM40 3h3v1h-3zM44 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM12 4h1v1h-1zM14 4h2v1h-2zM19 4h7v1h-7zM29 4h4v1h-4zM34 4h3v1h-3zM38 4h1v1h-1zM40 4h3v1h-3zM44 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h3v1h-3zM12 5h2v1h-2zM15 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM24 5h1v1h-1zM27 5h1v1h-1zM29 5h2v1h-2zM38 5h1v1h-1zM44 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h7v1h-7zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM18 7h3v1h-3zM24 7h1v1h-1zM27 7h2v1h-2zM30 7h1v1h-1zM32 7h2v1h-2zM36 7h1v1h-1zM0 8h5v1h-5zM6 8h4v1h-4zM12 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h6v1h-6zM31 8h1v1h-1zM35 8h1v1h-1zM37 8h1v1h-1zM39 8h1v1h-1zM41 8h1v1h-1zM43 8h1v1h-1zM1 9h3v1h-3zM5 9h1v1h-1zM9 9h1v1h-1zM11 9h5v1h-5zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM24 9h2v1h-2zM27 9h2v1h-2zM30 9h1v1h-1zM32 9h2v1h-2zM36 9h1v1h-1zM41 9h4v1h-4zM1 10h1v1h-1zM6 10h3v1h-3zM11 10h2v1h-2zM15 10h1v1h-1zM19 10h6v1h-6zM26 10h3v1h-3zM34 10h1v1h-1zM36 10h4v1h-4zM41 10h2v1h-2zM0 11h3v1h-3zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h4v1h-4zM17 11h2v1h-2zM25 11h3v1h-3zM30 11h2v1h-2zM33 11h1v1h-1zM36 11h1v1h-1zM38 11h1v1h-1zM40 11h1v1h-1zM42 11h1v1h-1zM0 12h2v1h-2zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h2v1h-2zM11 12h1v1h-1zM13 12h1v1h-1zM15 12h4v1h-4zM22 12h2v1h-2zM25 12h2v1h-2zM29 12h1v1h-1zM31 12h1v1h-1zM33 12h3v1h-3zM39 12h1v1h-1zM41 12h1v1h-1zM0 13h1v1h-1zM4 13h2v1h-2zM7 13h2v1h-2zM10 13h2v1h-2zM14 13h1v1h-1zM30 13h1v1h-1zM36 13h1v1h-1zM42 13h3v1h-3zM0 14h1v1h-1zM6 14h3v1h-3zM10 14h1v1h-1zM12 14h2v1h-2zM17 14h2v1h-2zM20 14h1v1h-1zM23 14h6v1h-6zM33 14h1v1h-1zM35 14h4v1h-4zM0 15h2v1h-2zM3 15h1v1h-1zM7 15h1v1h-1zM11 15h1v1h-1zM15 15h5v1h-5zM23 15h7v1h-7zM32 15h1v1h-1zM40 15h1v1h-1zM42 15h1v1h-1zM1 16h2v1h-2zM4 16h6v1h-6zM12 16h2v1h-2zM16 16h1v1h-1zM18 16h4v1h-4zM23 16h1v1h-1zM26 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM37 16h1v1h-1zM39 16h1v1h-1zM41 16h1v1h-1zM2 17h2v1h-2zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h4v1h-4zM15 17h1v1h-1zM17 17h1v1h-1zM24 17h2v1h-2zM27 17h1v1h-1zM29 17h2v1h-2zM32 17h1v1h-1zM36 17h1v1h-1zM39 17h2v1h-2zM42 17h3v1h-3zM1 18h4v1h-4zM6 18h2v1h-2zM11 18h1v1h-1zM13 18h2v1h-2zM16 18h1v1h-1zM18 18h4v1h-4zM23 18h4v1h-4zM29 18h1v1h-1zM31 18h4v1h-4zM36 18h4v1h-4zM41 18h1v1h-1zM1 19h5v1h-5zM8 19h1v1h-1zM11 19h1v1h-1zM13 19h3v1h-3zM17 19h2v1h-2zM23 19h3v1h-3zM27 19h1v1h-1zM30 19h1v1h-1zM32 19h3v1h-3zM36 19h1v1h-1zM40 19h1v1h-1zM42 19h1v1h-1zM2 20h1v1h-1zM4 20h10v1h-10zM15 20h4v1h-4zM20 20h5v1h-5zM26 20h1v1h-1zM30 20h1v1h-1zM33 20h9v1h-9zM1 21h1v1h-1zM4 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM19 21h2v1h-2zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM35 21h2v1h-2zM40 21h1v1h-1zM42 21h3v1h-3zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h2v1h-2zM11 22h1v1h-1zM13 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM30 22h2v1h-2zM33 22h1v1h-1zM36 22h1v1h-1zM38 22h1v1h-1zM40 22h1v1h-1zM42 22h1v1h-1zM2 23h3v1h-3zM8 23h2v1h-2zM11 23h3v1h-3zM15 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM32 23h2v1h-2zM36 23h1v1h-1zM40 23h1v1h-1zM42 23h1v1h-1zM0 24h3v1h-3zM4 24h6v1h-6zM11 24h2v1h-2zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h8v1h-8zM30 24h1v1h-1zM33 24h9v1h-9zM2 25h2v1h-2zM5 25h1v1h-1zM9 25h1v1h-1zM12 25h4v1h-4zM17 25h1v1h-1zM19 25h4v1h-4zM24 25h2v1h-2zM28 25h3v1h-3zM32 25h1v1h-1zM39 25h1v1h-1zM42 25h3v1h-3zM0 26h2v1h-2zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h8v1h-8zM20 26h3v1h-3zM26 26h2v1h-2zM31 26h1v1h-1zM34 26h1v1h-1zM39 26h2v1h-2zM42 26h1v1h-1zM2 27h4v1h-4zM12 27h2v1h-2zM23 27h2v1h-2zM27 27h1v1h-1zM29 27h2v1h-2zM35 27h4v1h-4zM42 27h1v1h-1zM4 28h1v1h-1zM6 28h2v1h-2zM9 28h1v1h-1zM11 28h1v1h-1zM15 28h4v1h-4zM20 28h1v1h-1zM23 28h2v1h-2zM29 28h1v1h-1zM31 28h1v1h-1zM36 28h1v1h-1zM40 28h2v1h-2zM4 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM12 29h3v1h-3zM19 29h1v1h-1zM21 29h1v1h-1zM24 29h1v1h-1zM29 29h2v1h-2zM35 29h1v1h-1zM38 29h2v1h-2zM42 29h3v1h-3zM4 30h4v1h-4zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM18 30h1v1h-1zM22 30h1v1h-1zM24 30h8v1h-8zM33 30h1v1h-1zM39 30h1v1h-1zM41 30h2v1h-2zM2 31h4v1h-4zM8 31h2v1h-2zM11 31h3v1h-3zM16 31h2v1h-2zM19 31h2v1h-2zM22 31h3v1h-3zM28 31h1v1h-1zM31 31h3v1h-3zM35 31h5v1h-5zM42 31h1v1h-1zM0 32h1v1h-1zM2 32h5v1h-5zM8 32h1v1h-1zM12 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM29 32h3v1h-3zM33 32h2v1h-2zM36 32h1v1h-1zM40 32h2v1h-2zM0 33h1v1h-1zM2 33h1v1h-1zM5 33h1v1h-1zM9 33h3v1h-3zM15 33h1v1h-1zM19 33h4v1h-4zM24 33h2v1h-2zM29 33h5v1h-5zM35 33h2v1h-2zM38 33h2v1h-2zM42 33h3v1h-3zM4 34h1v1h-1zM6 34h5v1h-5zM13 34h1v1h-1zM15 34h3v1h-3zM21 34h1v1h-1zM26 34h2v1h-2zM29 34h1v1h-1zM31 34h4v1h-4zM37 34h1v1h-1zM39 34h1v1h-1zM41 34h1v1h-1zM1 35h4v1h-4zM9 35h3v1h-3zM13 35h1v1h-1zM15 35h3v1h-3zM19 35h1v1h-1zM23 35h2v1h-2zM27 35h1v1h-1zM30 35h1v1h-1zM33 35h1v1h-1zM35 35h2v1h-2zM39 35h2v1h-2zM42 35h1v1h-1zM44 35h1v1h-1zM0 36h1v1h-1zM3 36h2v1h-2zM6 36h1v1h-1zM9 36h3v1h-3zM15 36h4v1h-4zM20 36h5v1h-5zM31 36h1v1h-1zM36 36h6v1h-6zM43 36h1v1h-1zM8 37h2v1h-2zM12 37h3v1h-3zM18 37h3v1h-3zM24 37h1v1h-1zM28 37h3v1h-3zM35 37h2v1h-2zM40 37h1v1h-1zM42 37h3v1h-3zM0 38h7v1h-7zM8 38h1v1h-1zM12 38h3v1h-3zM16 38h1v1h-1zM19 38h2v1h-2zM22 38h1v1h-1zM24 38h4v1h-4zM30 38h1v1h-1zM33 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM40 38h1v1h-1zM42 38h1v1h-1zM0 39h1v1h-1zM6 39h1v1h-1zM12 39h1v1h-1zM14 39h1v1h-1zM20 39h1v1h-1zM24 39h1v1h-1zM28 39h1v1h-1zM32 39h1v1h-1zM34 39h3v1h-3zM40 39h1v1h-1zM42 39h1v1h-1zM0 40h1v1h-1zM2 40h3v1h-3zM6 40h1v1h-1zM8 40h1v1h-1zM10 40h7v1h-7zM18 40h1v1h-1zM20 40h8v1h-8zM30 40h2v1h-2zM33 40h2v1h-2zM36 40h6v1h-6zM0 41h1v1h-1zM2 41h3v1h-3zM6 41h1v1h-1zM8 41h1v1h-1zM12 41h1v1h-1zM15 41h1v1h-1zM19 41h2v1h-2zM25 41h1v1h-1zM27 41h1v1h-1zM30 41h3v1h-3zM35 41h3v1h-3zM40 41h1v1h-1zM43 41h1v1h-1zM0 42h1v1h-1zM2 42h3v1h-3zM6 42h1v1h-1zM8 42h1v1h-1zM11 42h2v1h-2zM15 42h2v1h-2zM18 42h1v1h-1zM24 42h4v1h-4zM29 42h1v1h-1zM31 42h1v1h-1zM33 42h4v1h-4zM38 42h2v1h-2zM41 42h2v1h-2zM44 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h1v1h-1zM10 43h1v1h-1zM12 43h1v1h-1zM14 43h3v1h-3zM18 43h3v1h-3zM24 43h1v1h-1zM26 43h2v1h-2zM30 43h1v1h-1zM32 43h1v1h-1zM34 43h1v1h-1zM42 43h1v1h-1zM0 44h7v1h-7zM8 44h1v1h-1zM11 44h1v1h-1zM15 44h5v1h-5zM22 44h3v1h-3zM29 44h2v1h-2zM33 44h2v1h-2zM36 44h4v1h-4zM41 44h1v1h-1zM43 44h1v1h-1z" fill="#000"/></svg>';
 function pixQrSvg() { return PIX_QR_SVG; }
 function copyText(text, label) {
   function done() { S.notice = label + " copiado."; render(); }
@@ -1876,8 +1832,6 @@ function resetViewState() {
   S.dayFilter = "todos"; S.daySearch = ""; S.chipsActive = {};
   S.chartSel = null; S.pieSel = null; S.highlightTxId = null;
   S.deletingTxId = null; S.highlightGoalId = null;
-  AUTH.adminSubs = null; AUTH.adminProfiles = null;
-  AUTH.adminQuery = ""; AUTH.adminMsg = ""; AUTH.adminError = "";
   AUTH.importForm = { code: "", error: "", msg: "", busy: false };
 }
 function inApk() {
@@ -1895,6 +1849,7 @@ function firstName() {
   return n.trim().split(/\s+/)[0] || "";
 }
 function syncLabel() {
+  if (!AUTH.uid) return "Neste aparelho · sem conta";
   if (AUTH.sync === "syncing") return "Sincronizando…";
   if (AUTH.sync === "offline") return "Sem conexão · " + AUTH.queue.length + " pendente(s) neste aparelho";
   if (AUTH.sync === "error") return "Erro ao sincronizar · toque para tentar";
@@ -1934,11 +1889,65 @@ function jeanDiagnosticsHtml() {
 }
 function lsGet(k) { try { var v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+var LOCAL_KEY = "fin-local-v1";
+function loadLocalData() {
+  var c = lsGet(LOCAL_KEY);
+  if (!c || !c.db || !Array.isArray(c.db.txs)) return false;
+  DB = c.db;
+  if (!Array.isArray(DB.days)) DB.days = [];
+  if (!Array.isArray(DB.goals)) DB.goals = [];
+  DB.days = []; /* dias de venda sao so da conta do Jean logada */
+  if (c.chartModel) S.chartModel = c.chartModel;
+  if (c.chartPeriod) S.chartPeriod = c.chartPeriod;
+  if (DB.theme) S.theme = DB.theme === "claro" ? "claro" : "escuro";
+  return true;
+}
+function saveLocalData() {
+  DB.theme = S.theme;
+  lsSet(LOCAL_KEY, { db: DB, chartModel: S.chartModel, chartPeriod: S.chartPeriod, savedAt: Date.now() });
+}
+function localCounts() {
+  var c = lsGet(LOCAL_KEY);
+  if (!c || !c.db) return { txs: 0, goals: 0 };
+  return { txs: (c.db.txs || []).length, goals: (c.db.goals || []).length };
+}
+/* Mescla os dados sem conta na conta recem-entrada, por id, sem
+   duplicar e sem apagar nada da conta. Devolve quantos entraram.
+   Limite honesto: se o mesmo id existe nos dois lados com valores
+   diferentes, fica o da conta; exclusoes feitas sem conta nao
+   apagam registos da conta. Categorias so-do-Jean nao entram em
+   conta comum. O armazenamento local so e limpo apos a sincronizacao
+   confirmar (ver loadAccount). */
+function mergeLocalIntoAccount() {
+  var c = lsGet(LOCAL_KEY);
+  if (!c || !c.db) return 0;
+  var added = 0;
+  var txIds = {}; DB.txs.forEach(function (t) { txIds[t.id] = true; });
+  (c.db.txs || []).forEach(function (t) {
+    if (!t || !t.id || txIds[t.id]) return;
+    if (!isAdmin() && isJeanOnlyCat(t.category)) return;
+    DB.txs.push(t); txIds[t.id] = true; added++;
+  });
+  var goalIds = {}; DB.goals.forEach(function (g) { goalIds[g.id] = true; });
+  (c.db.goals || []).forEach(function (g) {
+    if (!g || !g.id || goalIds[g.id]) return;
+    DB.goals.push(g); goalIds[g.id] = true; added++;
+  });
+  return added;
+}
+function enterGuest(notice) {
+  AUTH.guest = true; AUTH.uid = null; AUTH.state = "app";
+  if (!loadLocalData()) { DB = emptyDB(); }
+  SNAP = null; AUTH.queue = []; AUTH.sync = "idle";
+  if (S.tab === "vendas") S.tab = "inicio";
+  if (notice) S.notice = notice;
+  render();
+}
 function cacheKey() { return "fin-cache-" + AUTH.uid; }
 function queueKey() { return "fin-queue-" + AUTH.uid; }
 function saveCache() {
   if (!AUTH.uid) return;
-  lsSet(cacheKey(), { db: DB, snap: SNAP, profile: AUTH.profile, seeded: AUTH.seeded, subscription: AUTH.subscription, trialBlocked: AUTH.trialBlocked, emailVerified: AUTH.emailVerified, chartModel: S.chartModel, chartPeriod: S.chartPeriod, lastSync: AUTH.lastSync, savedAt: Date.now() });
+  lsSet(cacheKey(), { db: DB, snap: SNAP, profile: AUTH.profile, seeded: AUTH.seeded, emailVerified: AUTH.emailVerified, chartModel: S.chartModel, chartPeriod: S.chartPeriod, lastSync: AUTH.lastSync, savedAt: Date.now() });
   lsSet(queueKey(), AUTH.queue);
 }
 function loadCache() {
@@ -1949,8 +1958,6 @@ function loadCache() {
   if (!isJeanEmail()) DB.days = [];
   SNAP = c.snap || null;
   AUTH.profile = c.profile || AUTH.profile;
-  if (c.subscription) AUTH.subscription = c.subscription;
-  if (typeof c.trialBlocked === "boolean") AUTH.trialBlocked = c.trialBlocked;
   if (typeof c.emailVerified === "boolean") AUTH.emailVerified = c.emailVerified;
   if (typeof c.seeded === "boolean") AUTH.seeded = c.seeded;
   if (c.lastSync) AUTH.lastSync = c.lastSync;
@@ -2201,7 +2208,7 @@ function enqueue(op) {
 function persist() {
   DB.theme = S.theme;
   try { window.localStorage.setItem("fin-theme", S.theme); } catch (e) {}
-  if (!AUTH.uid) return;
+  if (!AUTH.uid) { saveLocalData(); return; }
   if (!SNAP) SNAP = { settings: "", transactions: {}, days: {}, goals: {} };
   sanitizeQueue();
   var now = snapshotOf();
@@ -2271,414 +2278,24 @@ function updateSyncBadge() {
   if (el) el.textContent = syncLabel();
 }
 
-/* ----- assinatura: teste de 7 dias, depois R$ 10/mes ----- */
-function trialNoteHtml() {
-  if (isAdmin() || !AUTH.subscription) return "";
-  var st = subStatus(AUTH.subscription);
-  if (st === "trial") {
-    var d = daysLeft(AUTH.subscription);
-    return '<div class="trial-note anim-rise-blur"><span class="trial-note-text">Teste grátis: <b>faltam ' + d + (d === 1 ? " dia" : " dias") +
-      "</b> (até " + fmtDateMs(subPaidUntilMs(AUTH.subscription)) + "). Depois, R$ 10/mês via Pix.</span>" +
-      '<button type="button" class="buy-now-btn" data-act="buy-now">Comprar agora</button></div>';
-  }
-  if (st === "active") {
-    return '<div class="trial-note anim-rise-blur"><span class="trial-note-text">Acesso ativo até <b>' +
-      fmtDateMs(subPaidUntilMs(AUTH.subscription)) + "</b>.</span>" +
-      '<button type="button" class="buy-now-btn" data-act="buy-now">Renovar agora</button></div>';
-  }
-  return "";
+/* ----- Apoie o projeto (Pix livre, opcional) ----- */
+function apoieNoteHtml() {
+  return '<div class="apoie-note anim-rise-blur"><span class="apoie-note-text">O Mevl Finanças é <b>grátis para sempre</b>. ' +
+    'Se ele te ajuda, apoie o projeto com qualquer valor no Pix.</span>' +
+    '<button type="button" class="apoie-btn" data-act="apoie">Apoie o projeto</button></div>';
 }
-function subscriptionPath(uid) { return "/subscriptions/" + encodeURIComponent(uid || AUTH.uid); }
-function trialClaimPath(hash) { return "/trialClaims/" + encodeURIComponent(hash); }
-/* ----- anti-abuso do teste gratis (um teste por aparelho) -----
-   APK: a ponte nativa devolve so o SHA-256 do Android ID + pacote
-   (o identificador bruto nunca sai do aparelho, sem permissao nova).
-   Site: ID de instalacao aleatorio guardado neste navegador +
-   impressao leve do navegador, tambem so em hash — mais fraco que
-   o APK (limpar o navegador troca o ID), dito sem rodeios. */
-var deviceIdentityPromise = null;
-function sha256Hex(text) {
-  var enc = new TextEncoder();
-  if (window.crypto && crypto.subtle && crypto.subtle.digest) {
-    return crypto.subtle.digest("SHA-256", enc.encode(text)).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
-        return ("0" + b.toString(16)).slice(-2);
-      }).join("");
-    });
-  }
-  // Fallback deterministico (contexto sem crypto.subtle): expande um
-  // hash simples ate 64 hex. So para nao travar o fluxo; o caminho
-  // normal (https/APK) usa SHA-256 de verdade.
-  var out = "", seed = String(text);
-  while (out.length < 64) {
-    var h1 = 0x811c9dc5, h2 = 0x01000193;
-    for (var i = 0; i < seed.length; i++) {
-      h1 = Math.imul(h1 ^ seed.charCodeAt(i), 0x01000193) >>> 0;
-      h2 = Math.imul(h2 + seed.charCodeAt(i), 31) >>> 0;
-    }
-    out += ("0000000" + h1.toString(16)).slice(-8) + ("0000000" + h2.toString(16)).slice(-8);
-    seed = seed + ":" + out;
-  }
-  return Promise.resolve(out.slice(0, 64));
-}
-function randomInstallId() {
-  try {
-    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-    if (window.crypto && crypto.getRandomValues) {
-      var a = new Uint8Array(16); crypto.getRandomValues(a);
-      return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
-    }
-  } catch (e) {}
-  return "inst-" + Date.now() + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
-}
-function deviceIdentity() {
-  if (deviceIdentityPromise) return deviceIdentityPromise;
-  deviceIdentityPromise = Promise.resolve().then(function () {
-    var b = nativeBridge();
-    if (b && typeof b.deviceHash === "function") {
-      var h = "";
-      try { h = String(b.deviceHash() || ""); } catch (e) { h = ""; }
-      if (/^[a-f0-9]{64}$/.test(h)) return { hash: h, source: "android" };
-    }
-    var installId = lsGet("fin-installation-id");
-    if (!installId || typeof installId !== "string") {
-      installId = randomInstallId();
-      lsSet("fin-installation-id", installId);
-    }
-    var nav = window.navigator || {};
-    var scr = window.screen || {};
-    var tz = "";
-    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-    var fingerprint = [installId, nav.userAgent || "", nav.language || "",
-      nav.platform || "", scr.width || "", scr.height || "", tz,
-      nav.hardwareConcurrency || ""].join("|");
-    return sha256Hex("financas-trial-web-v1|" + fingerprint).then(function (hash) {
-      return { hash: hash, source: "web" };
-    });
-  }).then(function (id) {
-    AUTH.deviceHash = id.hash; AUTH.deviceSource = id.source;
-    return id;
-  });
-  return deviceIdentityPromise;
-}
-function trialClaimDoc(identity) {
-  return {
-    uid: AUTH.uid,
-    email: AUTH.email,
-    source: identity.source,
-    createdAt: { __ts: Date.now() }
-  };
-}
-function trialDoc(identity) {
-  var now = Date.now();
-  return {
-    email: AUTH.email,
-    name: AUTH.name || "",
-    code: accountCode(AUTH.uid),
-    paidUntil: { __ts: now + 7 * 86400000 },
-    status: "trial",
-    deviceHash: identity.hash,
-    createdAt: { __ts: now },
-    updated_at: { __ts: now }
-  };
-}
-function blockedTrialDoc(identity) {
-  var now = Date.now();
-  return {
-    email: AUTH.email,
-    name: AUTH.name || "",
-    code: accountCode(AUTH.uid),
-    paidUntil: { __ts: now },
-    status: "paused",
-    deviceHash: identity.hash,
-    createdAt: { __ts: now },
-    updated_at: { __ts: now }
-  };
-}
-/* Estado do registro do aparelho: "absent" (ninguem usou), "mine"
-   (esta conta) ou "other" (outra conta ja usou o teste aqui). As
-   regras so deixam ler o proprio registro; 403 = existe e e de
-   outra conta, 404 = ainda nao existe. */
-function checkTrialClaim(identity) {
-  return getDoc(trialClaimPath(identity.hash)).then(function (claim) {
-    if (!claim) return { state: "absent", claim: null };
-    return { state: claim.uid === AUTH.uid ? "mine" : "other", claim: claim };
-  }).catch(function (e) {
-    if (e && e.status === 403) return { state: "other", claim: null };
-    throw e;
-  });
-}
-function createTrialSubscription(identity) {
-  return patchDoc(subscriptionPath(), trialDoc(identity)).then(function () {
-    return getDoc(subscriptionPath());
-  }).then(function (created) {
-    AUTH.subscription = created;
-    AUTH.trialBlocked = false;
-    return created;
-  });
-}
-function createBlockedSubscription(identity) {
-  // Sem teste novo neste aparelho: a conta nasce pausada (codigo da
-  // conta visivel para o Jean ativar apos o Pix) e cai direto na
-  // tela de Comprar agora. Entrar e pagar continuam possiveis.
-  AUTH.trialBlocked = true;
-  return patchDoc(subscriptionPath(), blockedTrialDoc(identity)).then(function () {
-    return getDoc(subscriptionPath());
-  }).then(function (created) {
-    AUTH.subscription = created;
-    return created;
-  }).catch(function (e) {
-    return getDoc(subscriptionPath()).then(function (again) {
-      if (again) { AUTH.subscription = again; return again; }
-      throw e;
-    });
-  });
-}
-/* Conta antiga com assinatura ja existente (teste correndo ou paga):
-   registra o aparelho sem cortar nada. Se o registro ja for de
-   outra conta, o acesso atual continua como esta (grandfather). */
-function recordGrandfatherClaim(identity) {
-  return checkTrialClaim(identity).then(function (res) {
-    if (res.state !== "absent") return null;
-    return patchDoc(trialClaimPath(identity.hash), trialClaimDoc(identity))
-      .catch(function () { return null; });
-  }).catch(function () { return null; });
-}
-function ensureSubscription() {
-  if (isAdmin()) { AUTH.subscription = null; AUTH.trialBlocked = false; return Promise.resolve(null); }
-  return getDoc(subscriptionPath()).then(function (sub) {
-    if (sub) {
-      AUTH.subscription = sub;
-      // Pausada sem nunca ter tido teste neste aparelho = bloqueada
-      // pelo anti-abuso; mantem a mensagem certa na tela pausada.
-      AUTH.trialBlocked = subStatus(sub) === "paused" && !!sub.deviceHash &&
-        sub.createdAt != null && subPaidUntilMs(sub) <= (typeof sub.createdAt === "number" ? sub.createdAt : Date.parse(sub.createdAt || "")) + 60000;
-      return deviceIdentity().then(recordGrandfatherClaim).then(function () { return sub; });
-    }
-    return deviceIdentity().then(function (identity) {
-      return checkTrialClaim(identity).then(function (res) {
-        if (res.state === "other") return createBlockedSubscription(identity);
-        if (res.state === "mine") return createTrialSubscription(identity);
-        // Primeiro teste neste aparelho: registra o aparelho e so
-        // depois cria o teste (as regras exigem o registro proprio).
-        return patchDoc(trialClaimPath(identity.hash), trialClaimDoc(identity))
-          .then(function () { return createTrialSubscription(identity); })
-          .catch(function (e) {
-            // Corrida: outra conta registrou o aparelho primeiro, ou
-            // a propria conta ja criou a assinatura noutro aparelho.
-            return getDoc(subscriptionPath()).then(function (again) {
-              if (again) { AUTH.subscription = again; return again; }
-              return checkTrialClaim(identity).then(function (res2) {
-                if (res2.state === "other") return createBlockedSubscription(identity);
-                if (res2.state === "mine") return createTrialSubscription(identity);
-                throw e;
-              });
-            });
-          });
-      });
-    });
-  });
-}
-function accessActive() {
-  if (isAdmin()) return true;
-  return subStatus(AUTH.subscription) === "trial" || subStatus(AUTH.subscription) === "active";
-}
-function pixPaymentHtml(note, guest) {
-  var sub = AUTH.subscription || {};
-  var code = sub.code || accountCode(AUTH.uid);
-  var name = guest ? ((AUTH.form && AUTH.form.name) || "").trim()
-    : ((AUTH.profile && AUTH.profile.name) || sub.name || AUTH.name || "");
-  var email = guest ? ((AUTH.form && AUTH.form.email) || "").trim().toLowerCase() : AUTH.email;
-  var msg = guest
-    ? "Olá, Jean! Já paguei o Mevl Finanças (R$ 10).\n" +
-      "Nome: " + name + "\nE-mail da conta: " + email +
-      "\n(Vou criar a conta / entrar com esse mesmo e-mail.)"
-    : "Olá, Jean! Já paguei o Mevl Finanças (R$ 10).\n" +
-      "Nome: " + name + "\nE-mail: " + email + "\nCódigo da conta: " + code;
-  var whats = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
-  return (guest ? "" : '<div class="paused-code anim-row" style="animation-delay:280ms"><p class="k">Código da sua conta</p><p class="v">' + esc(code) + "</p></div>") +
-    '<div class="pix-box anim-row" style="animation-delay:360ms"><b>Pix de R$ 10,00</b>' +
-    '<div class="pix-qr-wrap anim-pop" style="animation-delay:520ms">' + pixQrSvg() + "</div>" +
+function apoieSheetHtml() {
+  var html = '<p class="sheet-sub">O Mevl Finanças é grátis para sempre, com ou sem conta. ' +
+    'Se quiser ajudar o projeto a continuar, qualquer valor no Pix já apoia — só se quiser, sem compromisso.</p>' +
+    '<div class="pix-box anim-row" style="animation-delay:120ms"><b>Pix de valor livre</b>' +
+    '<div class="pix-qr-wrap anim-pop" style="animation-delay:240ms">' + pixQrSvg() + "</div>" +
     '<p class="pix-qr-cap">Aponte a câmera do banco para o QR code<br>ou copie a chave abaixo.</p>' +
     '<p style="text-align:center;margin-top:8px">Chave: ' + esc(PIX_KEY) + "</p></div>" +
-    '<button type="button" class="wide-btn accent anim-row" style="animation-delay:600ms" data-act="copy-pix-key">Copiar chave Pix</button>' +
-    '<button type="button" class="wide-btn anim-row" style="animation-delay:670ms" data-act="copy-pix-payload">Copiar Pix copia e cola (R$ 10)</button>' +
-    '<a class="wide-btn accent anim-row" style="display:flex;align-items:center;justify-content:center;text-decoration:none;animation-delay:740ms" href="' + whats + '" target="_blank" rel="noopener">Já paguei — avisar no WhatsApp</a>' +
-    '<p class="auth-sub" style="font-size:13px;margin-top:14px">' + note + "</p>";
-}
-function buySheetHtml() {
-  var st = subStatus(AUTH.subscription);
-  var until = fmtDateMs(subPaidUntilMs(AUTH.subscription));
-  var title = st === "active" ? "Renovar agora" : "Comprar agora";
-  var intro;
-  if (st === "active") {
-    intro = '<p class="sheet-sub">Seu acesso está ativo até <b>' + until + '</b>. Renovar agora soma <b>30 dias depois</b> dessa data — você não perde nenhum dia já pago.</p>';
-  } else {
-    var d = daysLeft(AUTH.subscription);
-    intro = '<p class="sheet-sub">Você ainda está nos <b>7 dias grátis</b> — faltam <b>' + d + (d === 1 ? " dia" : " dias") +
-      '</b> (até ' + until + '). <b>Pagar agora não corta seus dias grátis:</b> os 30 dias pagos somam depois do fim do teste.</p>';
-  }
-  var html = intro +
-    pixPaymentHtml("Depois de pagar, envie o comprovante no WhatsApp com o código da conta. A ativação é manual e vale por 30 dias, somados ao seu tempo restante.") +
-    '<button type="button" class="wide-btn" data-act="close-sheet">Agora não — continuar usando</button>';
-  return sheetHtml(title, html);
-}
-function guestBuySheetHtml() {
-  var intro = '<p class="sheet-sub">Você pode pagar <b>antes mesmo de criar a conta</b>. ' +
-    'Crie a conta com o <b>mesmo e-mail</b> que enviar no WhatsApp: seus <b>7 dias grátis</b> contam normalmente e os ' +
-    '<b>30 dias pagos somam depois do teste</b>, quando o Jean ativar. Pagou antes de ter conta? ' +
-    'Envie o comprovante no WhatsApp com seu nome e o e-mail que vai usar.</p>';
-  var html = intro +
-    pixPaymentHtml("Depois de pagar, envie o comprovante no WhatsApp com seu nome e o e-mail da conta (o mesmo que você vai usar para criar a conta). A ativação é manual: 7 dias grátis + 30 dias pagos somados depois do teste.", true) +
-    '<button type="button" class="wide-btn" data-act="close-sheet">Voltar</button>';
-  return sheetHtml("Comprar agora", html);
-}
-function screenPaused() {
-  var html = '<div class="auth-wrap">' +
-    authHeroHtml("Acesso pausado", "Seus dados estão guardados.",
-      AUTH.trialBlocked
-        ? 'Este aparelho já usou os 7 dias grátis. Assine por <b>R$10/mês</b> para continuar.'
-        : 'Seu teste grátis de 7 dias terminou. Para continuar usando o Mevl Finanças, são <b>R$ 10 por mês</b> via Pix. Seus dados ficam guardados na sua conta.',
-      "R$ 10/mês") +
-    '<section class="auth-card bord anim-card" style="animation-delay:120ms">' +
-    pixPaymentHtml("Depois de pagar, envie o comprovante no WhatsApp com o código da conta. A ativação é manual e vale por 30 dias.");
-  if (AUTH.pausedError) html += '<p class="form-error" role="alert">' + esc(AUTH.pausedError) + "</p>";
-  if (AUTH.pausedMsg) html += '<p class="form-ok" role="status">' + esc(AUTH.pausedMsg) + "</p>";
-  html += '<button type="button" class="wide-btn" data-act="paused-refresh"' + (AUTH.pausedBusy ? " disabled" : "") + ">" +
-    (AUTH.pausedBusy ? "Verificando…" : "Já fui ativado(a) — verificar") + "</button>" +
-    '<button type="button" class="wide-btn" data-act="logout">Sair da conta</button>' +
-    '<button type="button" class="wide-btn danger" data-act="delete-account-open">Excluir conta e dados</button>' +
-    "</section>" +
-    '<p class="auth-sub auth-foot anim-rise-blur" style="animation-delay:820ms">O app Android é grátis. O acesso custa R$ 10/mês depois dos 7 dias grátis.</p></div>';
-  return html;
+    '<button type="button" class="wide-btn accent anim-row" style="animation-delay:320ms" data-act="copy-pix-key">Copiar chave Pix</button>' +
+    '<button type="button" class="wide-btn anim-row" style="animation-delay:390ms" data-act="copy-pix-payload">Copiar Pix copia e cola</button>';
+  return sheetHtml("Apoie o projeto", html);
 }
 
-/* ----- painel do Jean (so assinaturas/perfis, sem dados) ----- */
-function adminRows() {
-  var byUid = {};
-  (AUTH.adminProfiles || []).forEach(function (pr) {
-    if (!pr._docId) return;
-    byUid[pr._docId] = { uid: pr._docId, name: pr.name || "", email: pr.email || "", sub: null };
-  });
-  (AUTH.adminSubs || []).forEach(function (sub) {
-    if (!sub._docId) return;
-    if (!byUid[sub._docId]) byUid[sub._docId] = { uid: sub._docId, name: "", email: "", sub: null };
-    byUid[sub._docId].sub = sub;
-    if (!byUid[sub._docId].name) byUid[sub._docId].name = sub.name || "";
-    if (!byUid[sub._docId].email) byUid[sub._docId].email = sub.email || "";
-  });
-  return Object.keys(byUid).map(function (uid) { return byUid[uid]; })
-    .filter(function (r) { return (r.email || "").toLowerCase() !== JEAN_EMAIL; })
-    .sort(function (a, b) {
-      var pa = a.sub ? subPaidUntilMs(a.sub) : 0, pb = b.sub ? subPaidUntilMs(b.sub) : 0;
-      return pa - pb || String(a.email).localeCompare(String(b.email));
-    });
-}
-function loadAdmin() {
-  if (!isAdmin() || AUTH.adminLoading) return Promise.resolve();
-  AUTH.adminLoading = true; AUTH.adminError = ""; render();
-  return Promise.all([listDocs("/subscriptions"), listDocs("/users")]).then(function (res) {
-    AUTH.adminSubs = res[0];
-    AUTH.adminProfiles = res[1];
-    AUTH.adminLoading = false;
-    render();
-  }).catch(function () {
-    AUTH.adminLoading = false;
-    AUTH.adminError = "Não deu para listar as contas agora. Confira a conexão e toque em Atualizar lista.";
-    render();
-  });
-}
-function adminWriteSub(row, paidUntilMs, status) {
-  var now = Date.now();
-  var sub = row.sub || {};
-  var created = typeof sub.createdAt === "number" ? sub.createdAt : now;
-  return patchDoc(subscriptionPath(row.uid), {
-    email: row.email || sub.email || "",
-    name: row.name || sub.name || "",
-    code: sub.code || accountCode(row.uid),
-    paidUntil: { __ts: paidUntilMs },
-    status: status,
-    createdAt: { __ts: created },
-    updated_at: { __ts: now }
-  });
-}
-function adminActivate(uid) {
-  var row = adminRows().filter(function (r) { return r.uid === uid; })[0];
-  if (!row || AUTH.adminBusyUid) return;
-  AUTH.adminBusyUid = uid; AUTH.adminMsg = ""; AUTH.adminError = ""; render();
-  var base = Math.max(Date.now(), row.sub ? subPaidUntilMs(row.sub) : 0);
-  var until = base + 30 * 86400000;
-  adminWriteSub(row, until, "active").then(function () {
-    AUTH.adminBusyUid = "";
-    AUTH.adminMsg = "Conta ativada por 30 dias, até " + fmtDateMs(until) + ": " + (row.email || row.uid);
-    return loadAdmin();
-  }).catch(function () {
-    AUTH.adminBusyUid = "";
-    AUTH.adminError = "Não deu para ativar agora. Confira a conexão e tente de novo.";
-    render();
-  });
-}
-function adminDeactivate(uid) {
-  var row = adminRows().filter(function (r) { return r.uid === uid; })[0];
-  if (!row || AUTH.adminBusyUid) return;
-  AUTH.adminBusyUid = uid; AUTH.adminMsg = ""; AUTH.adminError = ""; render();
-  adminWriteSub(row, Date.now(), "paused").then(function () {
-    AUTH.adminBusyUid = "";
-    AUTH.adminMsg = "Acesso pausado: " + (row.email || row.uid);
-    return loadAdmin();
-  }).catch(function () {
-    AUTH.adminBusyUid = "";
-    AUTH.adminError = "Não deu para pausar agora. Confira a conexão e tente de novo.";
-    render();
-  });
-}
-function adminPanelHtml() {
-  if (!isAdmin()) return "";
-  var rows = adminRows();
-  var counts = { trial: 0, active: 0, paused: 0, none: 0 };
-  rows.forEach(function (r) { counts[r.sub ? subStatus(r.sub) : "none"]++; });
-  var q = (AUTH.adminQuery || "").trim().toLowerCase();
-  var visible = rows.filter(function (r) {
-    if (!q) return true;
-    var code = (r.sub && r.sub.code) || accountCode(r.uid);
-    return (r.name + " " + r.email + " " + code).toLowerCase().indexOf(q) >= 0;
-  });
-  var html = '<section class="set-card bord anim-card"><h3>Painel de contas</h3>' +
-    '<p style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--dim)">Sua conta é grátis para sempre. As outras têm 7 dias grátis e depois R$ 10/mês. Aqui você só vê nome, e-mail e assinatura — nunca os lançamentos de ninguém.</p>' +
-    '<div class="admin-counts"><span>Teste: ' + counts.trial + '</span><span>Ativas: ' + counts.active +
-    '</span><span>Pausadas: ' + counts.paused + '</span><span>Sem assinatura: ' + counts.none + "</span></div>" +
-    '<div class="field" style="margin-top:14px"><label class="flabel" for="admin-search">Buscar conta</label>' +
-    '<input class="finput" id="admin-search" data-admin-search="1" value="' + esc(AUTH.adminQuery) +
-    '" placeholder="Nome, e-mail ou código" autocomplete="off"></div>' +
-    '<button type="button" class="wide-btn" data-act="admin-refresh"' + (AUTH.adminLoading ? " disabled" : "") + ">" +
-    (AUTH.adminLoading ? "Carregando…" : "Atualizar lista") + "</button>";
-  if (AUTH.adminError) html += '<p class="form-error" role="alert">' + esc(AUTH.adminError) + "</p>";
-  if (AUTH.adminMsg) html += '<p class="form-ok" role="status">' + esc(AUTH.adminMsg) + "</p>";
-  if (AUTH.adminSubs === null && !AUTH.adminLoading) {
-    html += '<p style="margin-top:12px;font-size:14px;color:var(--dim)">Toque em Atualizar lista para ver as contas.</p>';
-  } else if (!visible.length) {
-    html += '<p style="margin-top:12px;font-size:14px;color:var(--dim)">Nenhuma conta encontrada.</p>';
-  } else {
-    html += visible.map(function (r) {
-      var st = r.sub ? subStatus(r.sub) : "none";
-      var stLabel = st === "trial" ? "Teste grátis" : st === "active" ? "Ativa" : st === "paused" ? "Pausada" : "Sem assinatura";
-      var until = r.sub ? fmtDateMs(subPaidUntilMs(r.sub)) : "—";
-      var code = (r.sub && r.sub.code) || accountCode(r.uid);
-      var busy = AUTH.adminBusyUid === r.uid;
-      return '<div class="admin-row"><p class="who">' + esc(r.name || "(sem nome)") + '</p>' +
-        '<p class="meta">' + esc(r.email || "(sem e-mail)") + "<br>Código: " + esc(code) +
-        "<br>" + stLabel + " · válido até " + until + "</p>" +
-        '<div class="admin-acts">' +
-        '<button type="button" class="accent" data-act="admin-activate" data-uid="' + esc(r.uid) + '"' + (busy ? " disabled" : "") + ">Ativar +30 dias</button>" +
-        '<button type="button" class="danger" data-act="admin-deactivate" data-uid="' + esc(r.uid) + '"' + (busy ? " disabled" : "") + ">Pausar</button>" +
-        "</div></div>";
-    }).join("");
-  }
-  html += "</section>";
-  return html;
-}
-
-/* ----- carregar conta ----- */
 function loadRemoteData() {
   var cols = activeCols();
   if (!isAdmin()) DB.days = [];
@@ -2721,68 +2338,78 @@ function enterApp() {
   processQueue();
 }
 function loadAccount() {
-  AUTH.state = "boot"; render();
+  AUTH.state = "boot"; AUTH.guest = false; render();
   var hadCache = loadCache();
+  var localBefore = localCounts();
+  function finishMerge(added) {
+    if (!localBefore.txs && !localBefore.goals) return Promise.resolve();
+    return flushQueue().then(function (result) {
+      if (result.ok) {
+        lsSet(LOCAL_KEY, null);
+        if (added) {
+          S.notice = "Dados deste aparelho juntados à sua conta (" + added +
+            (added === 1 ? " registo novo" : " registos novos") + "), sem duplicar.";
+          render();
+        }
+      } else {
+        S.notice = "Seus dados deste aparelho estão guardados aqui e entram na conta quando a sincronização voltar. Nada foi apagado.";
+        render();
+      }
+    });
+  }
   return lookupUser().then(function () {
     if (AUTH.viewUid !== AUTH.uid) { resetViewState(); AUTH.viewUid = AUTH.uid; }
     restoreImportCode();
     if (!isAdmin()) { DB.days = []; sanitizeQueue(); }
     if (S.tab === "vendas" && !isAdmin()) S.tab = "inicio";
-    return ensureSubscription();
-  }).then(function () {
-    if (!accessActive()) {
-      // Acesso vencido: tela pausada, sem carregar dados da conta.
-      AUTH.profile = {
-        name: (AUTH.subscription && AUTH.subscription.name) || AUTH.name || "",
-        email: AUTH.email
-      };
-      DB = emptyDB(); SNAP = null; S.sheet = null; S.confirm = null;
-      AUTH.state = "paused";
-      render();
-      return null;
+    return getDoc(userPath()).catch(function () { return null; });
+  }).then(function (profile) {
+    if (!profile) {
+      var fallbackName = AUTH.name || (AUTH.email || "").split("@")[0] || "Conta";
+      var created = { name: fallbackName, email: AUTH.email, createdAt: new Date().toISOString() };
+      return patchDoc(userPath(), created).then(function () { return created; })
+        .catch(function () { return created; });
     }
-    return getDoc(userPath()).then(function (profile) {
-      if (!profile) {
-        var fallbackName = AUTH.name || (AUTH.email || "").split("@")[0] || "Conta";
-        var created = { name: fallbackName, email: AUTH.email, createdAt: new Date().toISOString() };
-        return patchDoc(userPath(), created).then(function () { return created; });
-      }
-      if (!profile.name && AUTH.name) {
-        return patchDoc(userPath(), { name: AUTH.name, email: AUTH.email }).then(function () {
-          profile.name = AUTH.name; return profile;
-        }).catch(function () { return profile; });
-      }
-      return profile;
-    }).then(function (profile) {
-      AUTH.profile = { name: profile.name || AUTH.name || "", email: profile.email || AUTH.email };
-      AUTH.setName = AUTH.profile.name;
-      if (AUTH.queue.length) {
-        enterApp();
-        return processQueueAndRefresh();
-      }
-      return loadRemoteData().then(enterApp).catch(function () {
-        AUTH.sync = "offline";
-        if (hadCache) { enterApp(); return null; }
-        AUTH.state = "auth";
-        AUTH.form.error = "Sem conexão para carregar sua conta agora. Confira a internet e entre de novo.";
-        render();
-        return null;
+    if (!profile.name && AUTH.name) {
+      return patchDoc(userPath(), { name: AUTH.name, email: AUTH.email }).then(function () {
+        profile.name = AUTH.name; return profile;
+      }).catch(function () { return profile; });
+    }
+    return profile;
+  }).then(function (profile) {
+    AUTH.profile = { name: profile.name || AUTH.name || "", email: profile.email || AUTH.email };
+    AUTH.setName = AUTH.profile.name;
+    if (AUTH.queue.length) {
+      var addedQ = mergeLocalIntoAccount();
+      if (addedQ) persist();
+      enterApp();
+      return processQueueAndRefresh().then(function (result) {
+        if (result && result.ok) return finishMerge(addedQ);
+        return finishMerge(addedQ);
       });
+    }
+    return loadRemoteData().then(function () {
+      var added = mergeLocalIntoAccount();
+      if (added) persist();
+      enterApp();
+      return finishMerge(added);
+    }).catch(function () {
+      /* Sem sincronizacao agora (rede ou regras antigas): entra com o
+         que ha neste aparelho, mescla o local e guarda a fila. Nunca
+         apaga dados nem volta para a tela de login. */
+      var added = mergeLocalIntoAccount();
+      AUTH.sync = "offline";
+      if (added || !hadCache) persist();
+      if (!S.notice) S.notice = "Sincronização indisponível agora. Seus dados estão guardados neste aparelho e sincronizam quando ela voltar.";
+      enterApp();
+      return null;
     });
   }).catch(function () {
-    // Sem conexao: usa o cache deste aparelho, mas respeita um
-    // vencimento ja conhecido (exceto Jean verificado).
-    if (hadCache && AUTH.uid) {
-      AUTH.sync = "offline";
-      if (!isAdmin() && AUTH.subscription && !accessActive()) {
-        DB = emptyDB(); SNAP = null;
-        AUTH.state = "paused"; render(); return;
-      }
-      enterApp(); return;
-    }
-    AUTH.state = "auth";
-    AUTH.form.error = "Sem conexão para carregar sua conta agora. Confira a internet e entre de novo.";
-    render();
+    var added = mergeLocalIntoAccount();
+    AUTH.sync = "offline";
+    if (added) persist();
+    if (!S.notice) S.notice = "Sem conexão agora. Você continua usando neste aparelho; nada foi apagado.";
+    enterApp();
   });
 }
 /* Flush primeiro; so recarrega do servidor depois de confirmar as
@@ -2803,15 +2430,16 @@ function processQueueAndRefresh() {
 }
 function bootAuth() {
   var session = lsGet("fin-session");
-  if (!session || !session.refreshToken) { AUTH.state = "auth"; render(); return; }
+  if (!session || !session.refreshToken) { enterGuest(); return; }
   AUTH.refreshToken = session.refreshToken;
   AUTH.uid = session.uid || null;
   AUTH.email = session.email || "";
   AUTH.state = "boot"; render();
   refreshSession().then(loadAccount).catch(function () {
-    lsSet("fin-session", null);
-    AUTH.uid = null; AUTH.refreshToken = null;
-    AUTH.state = "auth"; render();
+    /* Sessao nao renovou (rede ou token): continua sem conta neste
+       aparelho, sem apagar dados nem a sessao guardada. */
+    AUTH.uid = null; AUTH.idToken = null;
+    enterGuest("Não deu para renovar sua sessão agora. Você continua usando neste aparelho; entre de novo em Ajustes para sincronizar.");
   });
 }
 window.addEventListener("online", function () { processQueue(); });
@@ -3115,7 +2743,7 @@ function authChartHtml(pillText) {
   var bars = [[18,58],[58,48],[98,54],[138,38],[178,44],[218,28],[258,34],[298,18]];
   var dots = [[22,58],[102,50],[182,40],[262,27],[306,16]];
   var html = '<div class="auth-chart" aria-hidden="true"><div class="auth-chart-head">' +
-    '<span class="lbl">saldo atual</span><span class="auth-pill">' + esc(pillText || "7 dias grátis") + '</span></div>' +
+    '<span class="lbl">saldo atual</span><span class="auth-pill">' + esc(pillText || "grátis para sempre") + '</span></div>' +
     '<svg viewBox="0 0 320 92" role="presentation" focusable="false">' +
     '<path class="grid" d="M8 24H312M8 50H312M8 76H312"/>' +
     '<path class="area" d="M14 66 C52 60 76 44 112 50 C148 56 166 36 202 38 C238 40 262 18 306 16 L306 84 L14 84 Z"/>';
@@ -3145,11 +2773,11 @@ function screenAuth() {
   var active = entrar ? 0 : 1;
   var html = '<div class="auth-wrap">' +
     authHeroHtml("Mevl Finanças", "Seu dinheiro, organizado.",
-      'No site e no app, com a mesma conta. <b>7 dias grátis</b>, depois <b>R$ 10/mês</b> via Pix. Sem banco e sem cartão: você lança, o app organiza.',
-      "7 dias grátis") +
-    '<section class="auth-price bord anim-rise-blur" style="animation-delay:90ms" aria-label="Preço do acesso">' +
-    '<p class="auth-price-text"><b>7 dias grátis</b>, depois <b>R$ 10/mês</b> via Pix. Pode pagar já, antes do teste.</p>' +
-    '<button type="button" class="buy-now-btn" data-act="buy-now-guest">Comprar agora</button></section>' +
+      '<b>Grátis para sempre</b>, com ou sem conta. Sem banco e sem cartão: você lança, o app organiza.',
+      "grátis para sempre") +
+    '<section class="auth-free bord anim-rise-blur" style="animation-delay:90ms" aria-label="Grátis, conta opcional">' +
+    '<p class="auth-free-text"><b>Sem conta</b>, fica neste aparelho. <b>Com conta</b>, sincroniza site e app.</p>' +
+    '<button type="button" class="apoie-btn" data-act="apoie">Apoie o projeto</button></section>' +
     '<section class="auth-card bord anim-card" style="animation-delay:120ms">' +
     '<section class="chips auth-seg bord-soft" data-chips="auth" aria-label="Entrar ou criar conta" style="--n:2">' +
     '<span class="pill" aria-hidden="true" style="transform:translateX(calc(' + active + ' * (100% + 6px)))"></span>' +
@@ -3181,20 +2809,42 @@ function screenAuth() {
   if (entrar) {
     html += '<button type="button" class="link-btn anim-row" style="animation-delay:560ms" data-act="auth-reset">Esqueci minha senha</button>';
   } else {
-    html += '<p class="auth-sub anim-row" style="font-size:13px;margin-top:14px;animation-delay:560ms">Ao criar a conta, começam seus <b>7 dias grátis</b> e enviamos um e-mail de confirmação. Depois são R$ 10/mês via Pix, sem renovação automática. Seus dados ficam só na sua conta. Para evitar testes grátis repetidos, guardamos um código embaralhado (hash) deste aparelho — sem rastreio e sem anúncios.</p>';
+    html += '<p class="auth-sub anim-row" style="font-size:13px;margin-top:14px;animation-delay:560ms">Ao criar a conta, enviamos um e-mail de confirmação. Os dados deste aparelho se juntam à conta, sem duplicar. Seus dados ficam só na sua conta.</p>';
   }
-  html += '<div class="auth-trust" aria-label="Vantagens">' +
-    '<span class="anim-pop" style="animation-delay:620ms">' + icon("zap", 13, 2.2) + '7 dias grátis</span>' +
-    '<span class="anim-pop" style="animation-delay:700ms">' + icon("wallet", 13, 2.2) + 'Sem cartão</span>' +
+  html += '<button type="button" class="wide-btn anim-row" style="animation-delay:600ms" data-act="guest-continue">Continuar sem conta</button>' +
+    '<div class="auth-trust" aria-label="Vantagens">' +
+    '<span class="anim-pop" style="animation-delay:620ms">' + icon("zap", 13, 2.2) + 'Grátis para sempre</span>' +
+    '<span class="anim-pop" style="animation-delay:700ms">' + icon("wallet", 13, 2.2) + 'Sem conta se quiser</span>' +
     '<span class="anim-pop" style="animation-delay:780ms">' + icon("home", 13, 2.2) + 'Site + app</span></div>' +
     "</section>" +
-    '<p class="auth-sub auth-foot anim-rise-blur" style="animation-delay:760ms">O app Android é grátis para baixar. Entre com a mesma conta do site: 7 dias grátis, depois R$ 10/mês.</p></div>';
+    '<p class="auth-sub auth-foot anim-rise-blur" style="animation-delay:760ms">O app Android é grátis para baixar. A conta é opcional: ela só serve para sincronizar.</p></div>';
   return html;
 }
 function screenAjustes() {
   var html = '<header class="head-row center anim-rise-blur"><div class="title-wrap">' + backHome() + avatarHtml() +
     "<h2 style=\"font-size:20px;font-weight:700\">Ajustes</h2></div>" +
     '<div class="head-actions">' + themeToggle() + "</div></header>";
+  if (!AUTH.uid) {
+    html += '<section class="set-card bord anim-card"><h3>Sem conta</h3>' +
+      '<p style="margin-top:6px;font-size:14px;line-height:1.6;color:var(--dim)">Você está usando o Mevl Finanças <b>grátis, sem conta</b>: seus lançamentos e metas ficam guardados só neste aparelho. ' +
+      'Se entrar ou criar uma conta, eles se juntam à conta sem duplicar e passam a sincronizar entre site e app. ' +
+      'Limite honesto: se apagar o app ou limpar os dados dele sem conta, os dados deste aparelho se perdem.</p>' +
+      '<div style="margin-top:10px">' +
+      '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
+      '<div class="set-row"><span class="k">Dados</span><span class="v">Neste aparelho</span></div>' +
+      '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div></div>" +
+      '<button type="button" class="wide-btn accent" data-act="go-auth">Entrar ou criar conta (opcional)</button>' +
+      '<button type="button" class="wide-btn" data-act="theme">Mudar para tema ' + (claro() ? "escuro" : "claro") + "</button>" +
+      '<div style="margin-top:18px"><h3 style="font-size:15px;font-weight:800">Modelo de gráfico</h3>' +
+      '<div class="model-row" role="group" aria-label="Modelo de gráfico">' +
+      CHART_MODELS.map(function (m) {
+        var on = S.chartModel === m[0];
+        return '<button type="button" class="' + (on ? "on" : "bord-soft") + '" data-act="chart-model" data-value="' + m[0] +
+          '" aria-pressed="' + on + '">' + m[1] + "</button>";
+      }).join("") + "</div></div></section>";
+    html += apoieNoteHtml();
+    return html;
+  }
   html += '<section class="set-card bord anim-card"><h3>Sua conta</h3>' +
     '<form data-form="profile" novalidate><div class="field"><label class="flabel" for="set-name">Nome</label>' +
     '<input class="finput" id="set-name" data-cloud-field="setName" value="' + esc(AUTH.setName) + '" maxlength="60" autocomplete="name"></div>' +
@@ -3206,21 +2856,12 @@ function screenAjustes() {
     '<div class="set-row"><span class="k">E-mail confirmado</span><span class="v">' + (AUTH.emailVerified ? "Sim" : "Não") + "</span></div>" +
     '<div class="set-row"><span class="k">Sincronização</span><span class="v">' + esc(syncLabel()) + "</span></div>" +
     '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div>" +
-    '<div class="set-row"><span class="k">Acesso</span><span class="v">' +
-    (isAdmin() ? "Grátis para sempre (Jean)"
-      : AUTH.subscription ? (subStatus(AUTH.subscription) === "trial"
-          ? "Teste grátis até " + fmtDateMs(subPaidUntilMs(AUTH.subscription))
-          : "Ativo até " + fmtDateMs(subPaidUntilMs(AUTH.subscription)))
-      : "—") + "</span></div></div>" +
+    '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div></div>' +
     (isJeanEmail() && !AUTH.emailVerified
-      ? '<p class="form-ok" role="status">Jean: confirme seu e-mail para ativar o acesso grátis para sempre e o painel de contas.</p>'
+      ? '<p class="form-ok" role="status">Jean: confirme seu e-mail para ver e-books/projetos e trazer seus dados.</p>'
       : "") +
     '<button type="button" class="wide-btn" data-act="sync-now">Sincronizar agora</button>' +
-    '<button type="button" class="wide-btn" data-act="theme">Mudar para tema ' + (claro() ? "escuro" : "claro") + "</button>" +
-    (!isAdmin() && AUTH.subscription && (subStatus(AUTH.subscription) === "trial" || subStatus(AUTH.subscription) === "active")
-      ? '<button type="button" class="wide-btn accent" data-act="buy-now">' +
-        (subStatus(AUTH.subscription) === "active" ? "Renovar agora (R$ 10)" : "Comprar agora (R$ 10)") + "</button>"
-      : "");
+    '<button type="button" class="wide-btn" data-act="theme">Mudar para tema ' + (claro() ? "escuro" : "claro") + "</button>";
   if (!AUTH.emailVerified) {
     html += '<button type="button" class="wide-btn" data-act="verify-email">Enviar e-mail de confirmação</button>' +
       '<button type="button" class="wide-btn" data-act="verify-refresh">Já confirmei, atualizar</button>';
@@ -3241,15 +2882,14 @@ function screenAjustes() {
   html += dadosCardHtml();
   html += '<button type="button" class="wide-btn" data-act="logout">' + icon("logout", 16, 2) + " Sair da conta</button>" +
     '<button type="button" class="wide-btn danger" data-act="delete-account-open">Excluir conta e dados</button></section>';
-  html += adminPanelHtml();
+  html += apoieNoteHtml();
   return html;
 }
 function deleteAccountSheetHtml(f) {
   return sheetHtml("Excluir conta e dados",
     '<form data-form="delete-account" novalidate>' +
     '<p class="confirm-body">Isto apaga <b>para sempre</b> sua conta, lançamentos e metas' +
-    (isAdmin() ? " e dias de venda" : "") + ', no site e no app. Não tem volta.' +
-    (isAdmin() ? "" : ' O registro embaralhado deste aparelho continua guardado, para o teste grátis não recomeçar com outra conta aqui.') + '</p>' +
+    (isAdmin() ? " e dias de venda" : "") + ', no site e no app. Não tem volta.</p>' +
     '<div class="field"><label class="flabel" for="del-pass">Confirme sua senha</label>' +
     '<input class="finput" id="del-pass" type="password" data-cloud-field="delPassword" value="' + esc(f.password || "") + '" autocomplete="current-password"></div>' +
     '<div class="field"><label class="flabel" for="del-word">Escreva EXCLUIR para confirmar</label>' +
@@ -3273,16 +2913,14 @@ function reallyLogout() {
   lsSet("fin-session", null);
   if (uid) { lsSet("fin-cache-" + uid, null); lsSet("fin-queue-" + uid, null); lsSet("fin-import-code-" + uid, null); }
   AUTH.uid = null; AUTH.idToken = null; AUTH.refreshToken = null; AUTH.email = ""; AUTH.name = "";
-  AUTH.profile = null; AUTH.seeded = null; AUTH.verifyNotice = ""; AUTH.subscription = null;
-  AUTH.adminSubs = null; AUTH.adminProfiles = null; AUTH.adminQuery = ""; AUTH.adminMsg = ""; AUTH.adminError = "";
-  AUTH.pausedMsg = ""; AUTH.pausedError = ""; AUTH.trialBlocked = false;
+  AUTH.profile = null; AUTH.seeded = null; AUTH.verifyNotice = "";
   AUTH.queue = []; AUTH.sync = "idle"; AUTH.lastSync = null; AUTH.flushPromise = null; AUTH.processing = false;
   AUTH.importForm = { code: "", error: "", msg: "", busy: false };
   DB = emptyDB(); SNAP = null;
   AUTH.form = { mode: "entrar", name: "", email: "", password: "", error: "", msg: "", busy: false };
   AUTH.viewUid = null; AUTH.emailVerified = false;
   resetViewState();
-  AUTH.state = "auth"; render();
+  enterGuest("Você saiu da conta. Pode continuar usando grátis neste aparelho.");
 }
 function submitAuth() {
   var f = AUTH.form;
@@ -3359,7 +2997,6 @@ function submitDeleteAccount() {
         });
         deletes.push(fsFetch("DELETE", userPath() + "/settings/app").catch(function () {}));
         deletes.push(fsFetch("DELETE", userPath() + "/meta/state").catch(function () {}));
-        deletes.push(fsFetch("DELETE", subscriptionPath(uid)).catch(function () {}));
         return Promise.all(deletes);
       });
     })
@@ -3367,11 +3004,14 @@ function submitDeleteAccount() {
     .then(function () { return postJson(authUrl("delete"), { idToken: AUTH.idToken }); })
     .then(function () {
       lsSet("fin-cache-" + uid, null); lsSet("fin-queue-" + uid, null); lsSet("fin-import-code-" + uid, null); lsSet("fin-session", null);
+      lsSet(LOCAL_KEY, null);
       AUTH.uid = null; AUTH.idToken = null; AUTH.refreshToken = null; AUTH.email = ""; AUTH.name = "";
-      AUTH.profile = null; AUTH.seeded = null; AUTH.subscription = null; AUTH.queue = []; AUTH.lastSync = null; AUTH.flushPromise = null; AUTH.processing = false;
+      AUTH.profile = null; AUTH.seeded = null; AUTH.queue = []; AUTH.lastSync = null; AUTH.flushPromise = null; AUTH.processing = false;
       DB = emptyDB(); SNAP = null; S.sheet = null; S.tab = "inicio";
-      AUTH.form = { mode: "entrar", name: "", email: "", password: "", error: "", msg: "Conta e dados excluídos.", busy: false };
-      AUTH.state = "auth"; render();
+      AUTH.form = { mode: "entrar", name: "", email: "", password: "", error: "", msg: "", busy: false };
+      AUTH.viewUid = null; AUTH.emailVerified = false;
+      resetViewState();
+      enterGuest("Conta e dados excluídos. Você pode continuar usando grátis neste aparelho.");
     })
     .catch(function (e) {
       f.busy = false;
@@ -3391,44 +3031,20 @@ function handleCloudAct(act, el) {
     return true;
   }
   if (act === "logout") { doLogout(); return true; }
-  if (act === "buy-now") { if (!isAdmin()) { S.sheet = { kind: "buy" }; renderSheet(); } return true; }
-  if (act === "buy-now-guest") { if (AUTH.state === "auth") { S.sheet = { kind: "buy-guest" }; renderSheet(); } return true; }
+  if (act === "apoie") { S.sheet = { kind: "apoie" }; renderSheet(); return true; }
+  if (act === "guest-continue") { resetViewState(); enterGuest(); return true; }
+  if (act === "go-auth") { AUTH.state = "auth"; AUTH.form.error = ""; AUTH.form.msg = ""; render(); return true; }
   if (act === "copy-pix-key") { copyText(PIX_KEY, "Chave Pix"); return true; }
   if (act === "copy-pix-payload") { copyText(pixPayload(), "Pix copia e cola"); return true; }
-  if (act === "paused-refresh") {
-    AUTH.pausedBusy = true; AUTH.pausedError = ""; AUTH.pausedMsg = ""; render();
-    AUTH.tokenExp = 0;
-    refreshSession().then(lookupUser).then(function () {
-      return getDoc(subscriptionPath());
-    }).then(function (sub) {
-      if (!sub && !isAdmin()) return ensureSubscription();
-      AUTH.subscription = sub;
-      return sub;
-    }).then(function (sub) {
-      AUTH.pausedBusy = false;
-      if (accessActive()) { AUTH.pausedMsg = ""; return loadAccount(); }
-      AUTH.pausedMsg = "Ainda consta pausado. Se você já pagou, envie o comprovante no WhatsApp com o código da conta.";
-      render();
-      return null;
-    }).catch(function () {
-      AUTH.pausedBusy = false;
-      AUTH.pausedError = "Não deu para verificar agora. Confira a conexão e tente de novo.";
-      render();
-    });
-    return true;
-  }
-  if (act === "admin-refresh") { AUTH.adminSubs = null; loadAdmin(); return true; }
-  if (act === "admin-activate") { adminActivate(el.getAttribute("data-uid")); return true; }
-  if (act === "admin-deactivate") { adminDeactivate(el.getAttribute("data-uid")); return true; }
   if (act === "sync-now") {
+    if (!AUTH.uid) { S.notice = "Sem conta, os dados ficam neste aparelho. Entre em Ajustes para sincronizar."; render(); return true; }
     AUTH.sync = "syncing"; render();
-    ensureSubscription().then(function () {
-      if (!accessActive()) { loadAccount(); return null; }
-      return processQueueAndRefresh();
-    }).then(function (result) {
-      if (!result) return;
-      if (result.ok) {
+    var addedSync = mergeLocalIntoAccount();
+    if (addedSync) persist();
+    processQueueAndRefresh().then(function (result) {
+      if (result && result.ok) {
         AUTH.sync = "idle";
+        if (localCounts().txs || localCounts().goals) lsSet(LOCAL_KEY, null);
         S.notice = "Sincronizado: " + countsLabel() + ". Saldo " + money(totals().balance) + "." +
           (needsSeedRepair() ? " Faltam registos — use Trazer meus dados para reparar com o código." : "");
       } else {
@@ -3489,7 +3105,6 @@ function render() {
       authHeroHtml("Mevl Finanças", "Seu dinheiro, organizado.", "Abrindo sua conta…", "sincronizando") +
       '<div class="auth-boot-dots" aria-hidden="true"><span></span><span></span><span></span></div></div>';
   } else if (AUTH.state === "auth") screen = screenAuth();
-  else if (AUTH.state === "paused") screen = screenPaused();
   else screen = S.tab === "inicio" ? screenInicio()
     : S.tab === "lancamentos" ? screenLancamentos()
     : S.tab === "vendas" && isAdmin() ? screenVendas()
@@ -3515,8 +3130,7 @@ function renderSheet() {
   else root.innerHTML = S.sheet.kind === "tx" ? txSheetHtml(S.sheet)
     : S.sheet.kind === "day" ? daySheetHtml(S.sheet)
     : S.sheet.kind === "delete-account" ? deleteAccountSheetHtml(S.sheet)
-    : S.sheet.kind === "buy" ? buySheetHtml()
-    : S.sheet.kind === "buy-guest" ? guestBuySheetHtml()
+    : S.sheet.kind === "apoie" ? apoieSheetHtml()
     : goalSheetHtml(S.sheet);
   if (focusField) {
     var next = root.querySelector('[data-field="' + focusField + '"]');
@@ -3712,7 +3326,6 @@ function saveGoal(f) {
 function goTab(tab) {
   if (tab === "vendas" && !isAdmin()) tab = "inicio";
   S.tab = tab; window.scrollTo({ top: 0 }); render();
-  if (tab === "ajustes" && isAdmin() && AUTH.adminSubs === null) loadAdmin();
 }
 function openTxAdd(type, preset) {
   if (preset && !isAdmin() && isJeanOnlyCat(preset.category)) preset = null;
@@ -3871,14 +3484,6 @@ document.addEventListener("click", function (e) {
   }
 });
 document.addEventListener("input", function (e) {
-  if (e.target.getAttribute && e.target.getAttribute("data-admin-search")) {
-    AUTH.adminQuery = e.target.value;
-    var pos = e.target.selectionStart;
-    render();
-    var next = document.getElementById("admin-search");
-    if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (err) {} }
-    return;
-  }
   var cloudField = e.target.getAttribute && e.target.getAttribute("data-cloud-field");
   if (cloudField) {
     var val = e.target.value;
