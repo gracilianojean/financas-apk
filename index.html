@@ -291,6 +291,28 @@
   .overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.65); }
   .overlay .backdrop { position: absolute; inset: 0; height: 100%; width: 100%; cursor: default; min-height: 0; }
   .overlay .backdrop:active { transform: none; }
+  .bill-head .screen { white-space:nowrap; } .bill-head .add-btn { white-space:nowrap; padding:10px 12px; }
+  .bill-summary { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:16px; }
+  .bill-sum { border-radius:18px; background:var(--surface); padding:12px 10px; text-align:center; }
+  .bill-sum .k { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
+  .bill-sum .v { display:block; margin-top:4px; font-size:15px; font-weight:800; }
+  .bill-sum.over .v { color:#ff8a8a; } [data-theme="claro"] .bill-sum.over .v { color:#b3402e; }
+  .bill-sum.soon .v { color:#fbbf24; } [data-theme="claro"] .bill-sum.soon .v { color:#b45309; }
+  .bill-sum.paid .v { color:var(--accent-text); }
+  .bill-group { margin-top:22px; } .bill-group h3 { font-size:15px; font-weight:800; margin-bottom:8px; }
+  .billrow { border-radius:16px; background:var(--surface); padding:10px 12px; display:flex; align-items:center; gap:10px; }
+  .billrow .mid { flex:1; min-width:0; } .billrow .desc { display:block; font-weight:700; font-size:14px; overflow-wrap:anywhere; }
+  .billrow .meta2 { display:block; color:var(--dim); font-size:11px; margin-top:2px; line-height:1.4; }
+  .billrow .amt { font-weight:800; font-size:14px; flex-shrink:0; }
+  .bill-tag { display:inline-block; border-radius:999px; padding:1px 7px; font-size:10px; font-weight:800; background:var(--surface-2); color:var(--dim); }
+  .bill-tag.over { background:#5b1d1d; color:#ffb4b4; } [data-theme="claro"] .bill-tag.over { background:#fde3e0; color:#b3402e; }
+  .bill-tag.soon { background:#57400a; color:#fde68a; } [data-theme="claro"] .bill-tag.soon { background:#fef3c7; color:#92400e; }
+  .bill-tag.paid { background:var(--accent); color:var(--on-accent); }
+  .bill-pay { flex-shrink:0; border-radius:999px; padding:9px 12px; font-size:12px; font-weight:800; background:var(--accent); color:var(--on-accent); min-height:38px; }
+  .bill-pay.undo { background:var(--surface-2); color:var(--dim); }
+  .bill-edit { flex-shrink:0; width:34px; height:38px; display:flex; align-items:center; justify-content:center; color:var(--dim); }
+  .bill-alert { margin-top:14px; width:100%; text-align:left; border-radius:18px; padding:13px 15px; background:var(--surface); display:flex; gap:10px; align-items:center; font-size:13px; line-height:1.45; }
+  .bill-alert b.over { color:#ff8a8a; } [data-theme="claro"] .bill-alert b.over { color:#b3402e; }
   .sheet { position: relative; max-height: 92dvh; width: 100%; max-width: 560px; overflow-y: auto; border-radius: 28px 28px 0 0; background: var(--surface); color: var(--text); padding: 24px 24px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
   @media (min-width: 640px) { .overlay { align-items: center; } .sheet { border-radius: 28px; } }
   .sheet-head { margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -737,7 +759,7 @@ function splitText(text) {
 }
 
 /* ---------- dados (vazio até entrar na conta) ---------- */
-function emptyDB() { return { theme: "escuro", txs: [], days: [], goals: [] }; }
+function emptyDB() { return { theme: "escuro", txs: [], days: [], goals: [], bills: [] }; }
 function newId(prefix) { return (prefix || "id") + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36); }
 
 /* ---------- estado ---------- */
@@ -1335,11 +1357,13 @@ function screenInicio() {
     { icon: "arrowUpRight", label: "Saída", do: "add-tx", arg: "expense" }
   ];
   if (isAdmin()) mainChips.push({ icon: "folder", label: "Projetos", do: "go-vendas", arg: "projetos" });
+  mainChips.push({ icon: "receipt", label: "Faturas", do: "go", arg: "faturas" });
   mainChips.push({ icon: "target", label: "Metas", do: "go", arg: "metas" });
   html += '<div class="anim-rise-blur" style="margin-top:20px;animation-delay:110ms">' +
     actionChips("main", "Ações rápidas", mainChips) + "</div>";
 
   html += balanceChart();
+  html += billsAlertHtml();
   html += apoieNoteHtml();
   html += importCardHtml();
   html += '<p class="insight anim-rise-blur" style="animation-delay:200ms">' + esc(insight) + "</p>";
@@ -1551,6 +1575,129 @@ function screenVendas() {
     }
   }
   return html + "</section>";
+}
+
+
+/* ---------- faturas ---------- */
+function ensureBills(){ if(!Array.isArray(DB.bills)) DB.bills=[]; return DB.bills; }
+function daysUntil(iso){ var a=parseISODate(todayISO()), b=parseISODate(iso); return Math.round((b-a)/86400000); }
+function billState(b){ if(b.paid_date) return "paid"; var d=daysUntil(b.due_date); return d<0?"over":(d<=7?"soon":"open"); }
+function sortedBills(){ return ensureBills().slice().sort(function(a,b){ return a.due_date<b.due_date?-1:a.due_date>b.due_date?1:0; }); }
+function billsAlertHtml(){
+  var open=sortedBills().filter(function(b){return !b.paid_date;});
+  var over=open.filter(function(b){return daysUntil(b.due_date)<0;});
+  var soon=open.filter(function(b){var d=daysUntil(b.due_date); return d>=0&&d<=7;});
+  if(!over.length && !soon.length) return "";
+  var parts=[];
+  if(over.length) parts.push('<b class="over">'+over.length+(over.length===1?" fatura vencida":" faturas vencidas")+'</b> ('+esc(fmt(over.reduce(function(a,b){return a+b.amount_cents;},0)))+')');
+  if(soon.length) parts.push('<b>'+soon.length+(soon.length===1?" vence":" vencem")+' em até 7 dias</b> ('+esc(fmt(soon.reduce(function(a,b){return a+b.amount_cents;},0)))+')');
+  return '<button type="button" class="bill-alert bord-soft anim-rise-blur" data-act="go" data-tab="faturas">'+icon("receipt",20)+'<span>'+parts.join(" · ")+'. Toque para ver e marcar paga.</span></button>';
+}
+function billRow(b,i){
+  var st=billState(b), d=daysUntil(b.due_date);
+  var tag = st==="paid" ? '<span class="bill-tag paid">Paga</span>'
+    : st==="over" ? '<span class="bill-tag over">Vencida há '+Math.abs(d)+(Math.abs(d)===1?" dia":" dias")+'</span>'
+    : d===0 ? '<span class="bill-tag soon">Vence hoje</span>'
+    : d===1 ? '<span class="bill-tag soon">Vence amanhã</span>'
+    : st==="soon" ? '<span class="bill-tag soon">Vence em '+d+' dias</span>'
+    : '<span class="bill-tag">A vencer</span>';
+  var meta = "Vence "+formatDate(b.due_date)+(b.due_date.slice(0,4)===todayISO().slice(0,4)?" de "+b.due_date.slice(0,4):"")+(b.recurring?" · mensal":" · única")
+    +(b.paid_date?" · paga em "+formatDate(b.paid_date):"");
+  return '<li class="billrow anim-row" style="animation-delay:'+(i*60)+'ms"><div class="mid">'
+    +'<span class="desc">'+esc(b.name)+' '+tag+'</span><span class="meta2">'+esc(meta)+'</span></div>'
+    +'<span class="amt num">'+esc(fmt(b.amount_cents))+'</span>'
+    +(b.paid_date
+      ? '<button type="button" class="bill-pay undo" data-act="bill-unpay" data-id="'+b.id+'">Desmarcar</button>'
+      : '<button type="button" class="bill-pay" data-act="bill-pay" data-id="'+b.id+'">Marcar paga</button>')
+    +'<button type="button" class="bill-edit" data-act="edit-bill" data-id="'+b.id+'" aria-label="Editar fatura '+esc(b.name)+'">'+icon("settings",16)+'</button></li>';
+}
+function screenFaturas(){
+  var bills=sortedBills(), month=todayISO().slice(0,7);
+  var over=bills.filter(function(b){return billState(b)==="over";});
+  var open=bills.filter(function(b){return !b.paid_date && billState(b)!=="over";});
+  var paidMonth=bills.filter(function(b){return b.paid_date && b.paid_date.indexOf(month)===0;});
+  var paidOld=bills.filter(function(b){return b.paid_date && b.paid_date.indexOf(month)!==0;});
+  var soon=open.filter(function(b){return daysUntil(b.due_date)<=7;});
+  function sum(l){return l.reduce(function(a,b){return a+b.amount_cents;},0);}
+  var html='<section aria-label="Faturas"><div class="head-row center bill-head"><div class="title-wrap">'+backHome()
+    +'<h2 class="screen">'+splitText("Faturas")+'</h2></div><div class="head-actions">'
+    +'<button type="button" class="add-btn" data-act="new-bill">'+icon("plus",16,2.5)+'Nova fatura</button>'
+    +themeToggle()+'</div></div>'
+    +'<p class="count-line">O que já foi pago e o que ainda falta pagar.</p>'
+    +'<div class="bill-summary">'
+    +'<div class="bill-sum over"><span class="k">Vencidas</span><span class="v num">'+esc(fmt(sum(over)))+'</span></div>'
+    +'<div class="bill-sum soon"><span class="k">Vence em 7 dias</span><span class="v num">'+esc(fmt(sum(soon)))+'</span></div>'
+    +'<div class="bill-sum paid"><span class="k">Pagas no mês</span><span class="v num">'+esc(fmt(sum(paidMonth)))+'</span></div></div>';
+  if(!bills.length){
+    html+=emptyState("receipt","Nenhuma fatura ainda","Cadastre contas como luz, internet, cartão e aluguel para lembrar do vencimento e marcar quando pagar.","Cadastrar fatura","new-bill");
+  } else {
+    function group(title,list){ if(!list.length) return "";
+      return '<div class="bill-group"><h3>'+title+' · '+list.length+'</h3><ul class="rows">'+list.map(billRow).join("")+'</ul></div>'; }
+    html+=group("Vencidas",over)+group("A vencer",open)+group("Pagas neste mês",paidMonth)+group("Pagas antes",paidOld);
+    html+='<p class="insight" style="margin-top:20px">Ao marcar paga, entra como saída em “Contas e serviços” na data de hoje, uma vez só. Fatura mensal já cria a do mês seguinte.</p>';
+  }
+  return html+'</section>';
+}
+function billSheetHtml(f){
+  var editing=f.editingId!=null;
+  var seg=[[false,"Única"],[true,"Mensal"]].map(function(o){
+    var on=!!f.recurring===o[0];
+    return '<button type="button" class="'+(on?"on-in":"")+'" data-act="bill-recurring" data-value="'+(o[0]?"1":"0")+'" aria-pressed="'+on+'">'+o[1]+'</button>';
+  }).join("");
+  var html='<form data-form="bill" novalidate>'
+    +'<div class="field"><label class="flabel" for="bill-name">Nome da fatura</label>'
+    +'<input class="finput" id="bill-name" data-field="name" value="'+esc(f.name)+'" placeholder="Ex.: Luz, internet, cartão, aluguel" maxlength="80" autofocus></div>'
+    +'<div class="grid2"><div class="field"><label class="flabel" for="bill-amount">Valor (R$)</label>'
+    +'<input class="finput big2 num" id="bill-amount" data-field="amount" value="'+esc(f.amount)+'" inputmode="decimal" placeholder="0,00"></div>'
+    +'<div class="field"><label class="flabel" for="bill-due">Vencimento</label>'
+    +'<input class="finput num" id="bill-due" type="date" data-field="due" value="'+esc(f.due)+'"></div></div>'
+    +'<div class="field"><span class="flabel">Repete?</span><div class="type-seg bord-soft" role="group" aria-label="Recorrência">'+seg+'</div></div>';
+  if(f.error) html+='<p class="form-error" role="alert">'+esc(f.error)+'</p>';
+  html+='<button type="submit" class="submit-btn bord-soft">'+(editing?"Salvar fatura":"Cadastrar fatura")+'</button>';
+  if(editing) html+='<button type="button" class="delete-btn" data-act="delete-bill">'+icon("trash",17)+'Excluir fatura</button>';
+  return sheetHtml(editing?"Editar fatura":"Nova fatura", html+'</form>');
+}
+function nextMonthDate(iso){
+  var p=iso.split("-").map(Number), y=p[0], m=p[1]+1, d=p[2];
+  if(m>12){m=1;y++;}
+  var last=new Date(y,m,0).getDate(); if(d>last)d=last;
+  return y+"-"+pad(m)+"-"+pad(d);
+}
+function saveBill(f){
+  var cents=parseMoney(f.amount);
+  if(!f.name.trim()){f.error="Escreva o nome da fatura, por exemplo “Internet”.";renderSheet();return;}
+  if(cents===null){f.error="Informe um valor válido, por exemplo 99,90.";renderSheet();return;}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f.due)){f.error="Escolha a data de vencimento.";renderSheet();return;}
+  if(f.editingId){
+    var b=ensureBills().filter(function(x){return x.id===f.editingId;})[0]; if(!b){S.sheet=null;render();return;}
+    b.name=f.name.trim(); b.amount_cents=cents; b.due_date=f.due; b.recurring=!!f.recurring;
+    S.notice="Fatura atualizada.";
+  } else {
+    ensureBills().push({id:newId("bill"),name:f.name.trim(),amount_cents:cents,due_date:f.due,recurring:!!f.recurring,paid_date:"",tx_id:"",generated_from:""});
+    S.notice="Fatura cadastrada.";
+  }
+  persist(); S.sheet=null; render();
+}
+function payBill(id){
+  var b=ensureBills().filter(function(x){return x.id===id;})[0]; if(!b||b.paid_date) return;
+  b.paid_date=todayISO();
+  if(!b.tx_id){
+    var tx={id:newId("tx"),type:"expense",description:b.name,category:"Contas e serviços",
+      amount_cents:b.amount_cents,date:b.paid_date,notes:"Fatura paga",updated_at:new Date().toISOString()};
+    DB.txs.push(tx); b.tx_id=tx.id;
+  }
+  if(b.recurring && !ensureBills().some(function(x){return x.generated_from===b.id;})){
+    ensureBills().push({id:newId("bill"),name:b.name,amount_cents:b.amount_cents,
+      due_date:nextMonthDate(b.due_date),recurring:true,paid_date:"",tx_id:"",generated_from:b.id});
+  }
+  persist(); S.notice="“"+b.name+"” marcada como paga e lançada como saída."; render(); showToast("Fatura paga");
+}
+function unpayBill(id){
+  var b=ensureBills().filter(function(x){return x.id===id;})[0]; if(!b||!b.paid_date) return;
+  if(b.tx_id) DB.txs=DB.txs.filter(function(t){return t.id!==b.tx_id;});
+  DB.bills=ensureBills().filter(function(x){return !(x.generated_from===b.id && !x.paid_date);});
+  b.paid_date=""; b.tx_id="";
+  persist(); S.notice="“"+b.name+"” voltou para não paga; a saída foi retirada."; render();
 }
 
 /* ---------- tela Metas ---------- */
@@ -1770,7 +1917,7 @@ var AUTH = {
   state: "boot", uid: null, email: "", name: "", emailVerified: false,
   idToken: null, tokenExp: 0, refreshToken: null,
   profile: null, seeded: null, verifyNotice: "", guest: false,
-  sync: "idle", queue: [], processing: false, flushPromise: null, lastSync: null,
+  sync: "idle", queue: [], processing: false, flushPromise: null, lastSync: null, billsRemoteOk: false,
   form: { mode: "entrar", name: "", email: "", password: "", error: "", msg: "", busy: false, showPassword: false },
   importForm: { code: "", error: "", msg: "", busy: false },
   backupMsg: "", backupError: "",
@@ -1814,7 +1961,7 @@ function copyText(text, label) {
   } else fallback();
 }
 var SNAP = null;
-var COLS = [["transactions", "txs"], ["days", "days"], ["goals", "goals"]];
+var COLS = [["transactions", "txs"], ["days", "days"], ["goals", "goals"], ["bills", "bills"]];
 function activeCols() {
   return isAdmin() ? COLS : COLS.filter(function (c) { return c[0] !== "days"; });
 }
@@ -1896,6 +2043,7 @@ function loadLocalData() {
   DB = c.db;
   if (!Array.isArray(DB.days)) DB.days = [];
   if (!Array.isArray(DB.goals)) DB.goals = [];
+  if (!Array.isArray(DB.bills)) DB.bills = [];
   DB.days = []; /* dias de venda sao so da conta do Jean logada */
   if (c.chartModel) S.chartModel = c.chartModel;
   if (c.chartPeriod) S.chartPeriod = c.chartPeriod;
@@ -1908,8 +2056,8 @@ function saveLocalData() {
 }
 function localCounts() {
   var c = lsGet(LOCAL_KEY);
-  if (!c || !c.db) return { txs: 0, goals: 0 };
-  return { txs: (c.db.txs || []).length, goals: (c.db.goals || []).length };
+  if (!c || !c.db) return { txs: 0, goals: 0, bills: 0 };
+  return { txs: (c.db.txs || []).length, goals: (c.db.goals || []).length, bills: (c.db.bills || []).length };
 }
 /* Mescla os dados sem conta na conta recem-entrada, por id, sem
    duplicar e sem apagar nada da conta. Devolve quantos entraram.
@@ -1933,6 +2081,11 @@ function mergeLocalIntoAccount() {
     if (!g || !g.id || goalIds[g.id]) return;
     DB.goals.push(g); goalIds[g.id] = true; added++;
   });
+  var billIds = {}; ensureBills().forEach(function (b) { billIds[b.id] = true; });
+  (c.db.bills || []).forEach(function (b) {
+    if (!b || !b.id || billIds[b.id]) return;
+    DB.bills.push(b); billIds[b.id] = true; added++;
+  });
   return added;
 }
 function enterGuest(notice) {
@@ -1947,7 +2100,7 @@ function cacheKey() { return "fin-cache-" + AUTH.uid; }
 function queueKey() { return "fin-queue-" + AUTH.uid; }
 function saveCache() {
   if (!AUTH.uid) return;
-  lsSet(cacheKey(), { db: DB, snap: SNAP, profile: AUTH.profile, seeded: AUTH.seeded, emailVerified: AUTH.emailVerified, chartModel: S.chartModel, chartPeriod: S.chartPeriod, lastSync: AUTH.lastSync, savedAt: Date.now() });
+  lsSet(cacheKey(), { db: DB, snap: SNAP, profile: AUTH.profile, seeded: AUTH.seeded, emailVerified: AUTH.emailVerified, chartModel: S.chartModel, chartPeriod: S.chartPeriod, lastSync: AUTH.lastSync, billsRemoteOk: AUTH.billsRemoteOk, savedAt: Date.now() });
   lsSet(queueKey(), AUTH.queue);
 }
 function loadCache() {
@@ -1955,12 +2108,14 @@ function loadCache() {
   AUTH.queue = lsGet(queueKey()) || [];
   if (!c) return false;
   if (c.db && Array.isArray(c.db.txs)) DB = c.db;
+  if (!Array.isArray(DB.bills)) DB.bills = [];
   if (!isJeanEmail()) DB.days = [];
   SNAP = c.snap || null;
   AUTH.profile = c.profile || AUTH.profile;
   if (typeof c.emailVerified === "boolean") AUTH.emailVerified = c.emailVerified;
   if (typeof c.seeded === "boolean") AUTH.seeded = c.seeded;
   if (c.lastSync) AUTH.lastSync = c.lastSync;
+  if (typeof c.billsRemoteOk === "boolean") AUTH.billsRemoteOk = c.billsRemoteOk;
   if (c.chartModel) S.chartModel = c.chartModel;
   if (c.chartPeriod) S.chartPeriod = c.chartPeriod;
   if (DB.theme) S.theme = DB.theme === "claro" ? "claro" : "escuro";
@@ -2188,6 +2343,11 @@ function fieldsFor(col, item) {
   if (col === "days") return {
     date: item.date, messages: item.messages, sales: item.sales, revenue_cents: item.revenue_cents
   };
+  if (col === "bills") return {
+    name: item.name, amount_cents: item.amount_cents, due_date: item.due_date,
+    recurring: !!item.recurring, paid_date: item.paid_date || "",
+    tx_id: item.tx_id || "", generated_from: item.generated_from || ""
+  };
   return {
     name: item.name, target_cents: item.target_cents,
     saved_cents: item.saved_cents, deadline: item.deadline || ""
@@ -2209,10 +2369,11 @@ function persist() {
   DB.theme = S.theme;
   try { window.localStorage.setItem("fin-theme", S.theme); } catch (e) {}
   if (!AUTH.uid) { saveLocalData(); return; }
-  if (!SNAP) SNAP = { settings: "", transactions: {}, days: {}, goals: {} };
+  if (!SNAP) SNAP = { settings: "", transactions: {}, days: {}, goals: {}, bills: {} };
   sanitizeQueue();
   var now = snapshotOf();
   activeCols().forEach(function (c) {
+    if (c[0] === "bills" && !AUTH.billsRemoteOk) return;
     var before = SNAP[c[0]] || {}, after = now[c[0]] || {};
     Object.keys(after).forEach(function (id) {
       if (before[id] !== after[id]) {
@@ -2299,11 +2460,20 @@ function apoieSheetHtml() {
 function loadRemoteData() {
   var cols = activeCols();
   if (!isAdmin()) DB.days = [];
-  var jobs = cols.map(function (c) { return listDocs(userPath() + "/" + c[0]); });
+  var localBills = ensureBills().slice();
+  var jobs = cols.map(function (c) {
+    var job = listDocs(userPath() + "/" + c[0]);
+    if (c[0] === "bills") job = job.catch(function () { return null; });
+    return job;
+  });
   jobs.push(getDoc(userPath() + "/settings/app").catch(function () { return null; }));
   jobs.push(getDoc(userPath() + "/meta/state").catch(function () { return null; }));
   return Promise.all(jobs).then(function (res) {
+    var billsIdx = cols.findIndex(function (c) { return c[0] === "bills"; });
+    var billsOk = billsIdx < 0 || res[billsIdx] !== null;
+    var mergedLocalBills = [];
     cols.forEach(function (c, idx) {
+      if (c[0] === "bills" && !billsOk) { DB.bills = localBills; return; }
       DB[c[1]] = res[idx].map(function (d) {
         var item = {}; Object.keys(d).forEach(function (k) { if (k !== "_docId") item[k] = d[k]; });
         item.id = d._docId;
@@ -2313,6 +2483,13 @@ function loadRemoteData() {
         return item;
       });
     });
+    if (billsOk && !AUTH.billsRemoteOk && billsIdx >= 0) {
+      var remoteIds = {};
+      DB.bills.forEach(function (b) { remoteIds[b.id] = true; });
+      mergedLocalBills = localBills.filter(function (b) { return !remoteIds[b.id]; });
+      if (mergedLocalBills.length) DB.bills = DB.bills.concat(mergedLocalBills);
+    }
+    AUTH.billsRemoteOk = billsOk;
     var settings = res[cols.length];
     if (settings) {
       if (settings.theme) { S.theme = settings.theme === "claro" ? "claro" : "escuro"; DB.theme = S.theme; }
@@ -2322,9 +2499,13 @@ function loadRemoteData() {
     var meta = res[cols.length + 1];
     if (meta && typeof meta.seeded === "boolean") AUTH.seeded = meta.seeded;
     SNAP = snapshotOf();
+    if (mergedLocalBills.length) {
+      mergedLocalBills.forEach(function (b) { delete SNAP.bills[b.id]; });
+    }
     AUTH.sync = AUTH.queue.length ? AUTH.sync : "idle";
     AUTH.lastSync = { at: Date.now(), ok: true, msg: countsLabel() };
     saveCache();
+    if (mergedLocalBills.length) persist();
   });
 }
 function enterApp() {
@@ -2342,7 +2523,7 @@ function loadAccount() {
   var hadCache = loadCache();
   var localBefore = localCounts();
   function finishMerge(added) {
-    if (!localBefore.txs && !localBefore.goals) return Promise.resolve();
+    if (!localBefore.txs && !localBefore.goals && !localBefore.bills) return Promise.resolve();
     return flushQueue().then(function (result) {
       if (result.ok) {
         lsSet(LOCAL_KEY, null);
@@ -2631,7 +2812,8 @@ function backupData() {
     app: "financas", version: 1, exportedAt: new Date().toISOString(),
     transactions: visibleTxs(),
     days: isAdmin() ? DB.days : [],
-    goals: DB.goals
+    goals: DB.goals,
+    bills: ensureBills()
   };
 }
 function exportBackup() {
@@ -2831,6 +3013,7 @@ function screenAjustes() {
       'Limite honesto: se apagar o app ou limpar os dados dele sem conta, os dados deste aparelho se perdem.</p>' +
       '<div style="margin-top:10px">' +
       '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
+      '<div class="set-row"><span class="k">Versão</span><span class="v">2.20</span></div>' +
       '<div class="set-row"><span class="k">Dados</span><span class="v">Neste aparelho</span></div>' +
       '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div></div>" +
       '<button type="button" class="wide-btn accent" data-act="go-auth">Entrar ou criar conta (opcional)</button>' +
@@ -2856,7 +3039,8 @@ function screenAjustes() {
     '<div class="set-row"><span class="k">E-mail confirmado</span><span class="v">' + (AUTH.emailVerified ? "Sim" : "Não") + "</span></div>" +
     '<div class="set-row"><span class="k">Sincronização</span><span class="v">' + esc(syncLabel()) + "</span></div>" +
     '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div>" +
-    '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div></div>' +
+    '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
+    '<div class="set-row"><span class="k">Versão</span><span class="v">2.20</span></div></div>' +
     (isJeanEmail() && !AUTH.emailVerified
       ? '<p class="form-ok" role="status">Jean: confirme seu e-mail para ver e-books/projetos e trazer seus dados.</p>'
       : "") +
@@ -3108,6 +3292,7 @@ function render() {
   else screen = S.tab === "inicio" ? screenInicio()
     : S.tab === "lancamentos" ? screenLancamentos()
     : S.tab === "vendas" && isAdmin() ? screenVendas()
+    : S.tab === "faturas" ? screenFaturas()
     : S.tab === "ajustes" ? screenAjustes() : screenMetas();
   var notice = S.notice ? '<p class="notice anim-notice" role="status">' + esc(S.notice) + "</p>" : "";
   document.getElementById("root").innerHTML =
@@ -3131,6 +3316,7 @@ function renderSheet() {
     : S.sheet.kind === "day" ? daySheetHtml(S.sheet)
     : S.sheet.kind === "delete-account" ? deleteAccountSheetHtml(S.sheet)
     : S.sheet.kind === "apoie" ? apoieSheetHtml()
+    : S.sheet.kind === "bill" ? billSheetHtml(S.sheet)
     : goalSheetHtml(S.sheet);
   if (focusField) {
     var next = root.querySelector('[data-field="' + focusField + '"]');
@@ -3410,7 +3596,25 @@ document.addEventListener("click", function (e) {
   else if (act === "day-filter") { S.dayFilter = el.getAttribute("data-value"); render(); }
   else if (act === "clear-day-search") { S.daySearch = ""; render(); }
   else if (act === "clear-day-filter") { S.daySearch = ""; S.dayFilter = "todos"; render(); }
- else if (act === "new-goal") {
+ else if (act === "new-bill") {
+    S.sheet = { kind: "bill", editingId: null, name: "", amount: "", due: todayISO(), recurring: true, error: "" };
+    renderSheet();
+  } else if (act === "edit-bill") {
+    var bill = ensureBills().filter(function (b) { return b.id === el.getAttribute("data-id"); })[0];
+    if (bill) { S.sheet = { kind: "bill", editingId: bill.id, name: bill.name, amount: centsToInput(bill.amount_cents), due: bill.due_date, recurring: !!bill.recurring, error: "" }; renderSheet(); }
+  } else if (act === "bill-pay") payBill(el.getAttribute("data-id"));
+  else if (act === "bill-unpay") unpayBill(el.getAttribute("data-id"));
+  else if (act === "bill-recurring") { if (S.sheet) { S.sheet.recurring = el.getAttribute("data-value") === "1"; renderSheet(); } }
+  else if (act === "delete-bill") {
+    if (!S.sheet || !S.sheet.editingId) return;
+    var bd = ensureBills().filter(function (b) { return b.id === S.sheet.editingId; })[0];
+    if (!bd) return;
+    S.sheet = null;
+    askConfirm("Excluir fatura?", "A fatura \u201c" + bd.name + "\u201d será apagada. Lançamentos já pagos continuam nas finanças.", "Excluir fatura", function () {
+      DB.bills = ensureBills().filter(function (b) { return b.id !== bd.id; });
+      persist(); S.notice = "Fatura excluída."; render();
+    });
+  } else if (act === "new-goal") {
     S.sheet = { kind: "goal", mode: "add", name: "", target: "", deadline: "", amount: "", error: "" };
     renderSheet();
   } else if (act === "adjust-goal") {
@@ -3574,6 +3778,7 @@ document.addEventListener("submit", function (e) {
   if (S.sheet.kind === "tx") saveTx(S.sheet);
   else if (S.sheet.kind === "day") saveDay(S.sheet);
   else if (S.sheet.kind === "goal") saveGoal(S.sheet);
+  else if (S.sheet.kind === "bill") saveBill(S.sheet);
   if (!S.sheet) showToast(kindBefore === "goal" ? "Meta guardada" : "Guardado");
 });
 document.addEventListener("keydown", function (e) {
