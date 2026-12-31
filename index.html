@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#0b0f16" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2794%27%20height%3D%2794%27%20rx%3D%2724%27%20fill%3D%27%23050a0e%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M24%2072V36l20%2020%2014-14%27%20fill%3D%27none%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%2711%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M56%2044%2076%2026M62%2025h15v15%27%20fill%3D%27none%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%278%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M68%2050v22%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%2711%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2794%27%20height%3D%2794%27%20rx%3D%2724%27%20fill%3D%27%23050a0e%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M24%2072V36l20%2020%2014-14%27%20fill%3D%27none%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%2711%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M56%2044%2076%2026M62%2025h15v15%27%20fill%3D%27none%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%278%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M68%2050v22%27%20stroke%3D%27%232AF5C8%27%20stroke-width%3D%2711%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png" />
+<link rel="shortcut icon" href="favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="description" content="Mevl Finanças — seu dinheiro, organizado. Grátis para sempre, com ou sem conta." />
 <meta property="og:title" content="Mevl Finanças" />
 <meta property="og:description" content="Seu dinheiro, organizado. Grátis para sempre, com ou sem conta." />
@@ -554,9 +560,26 @@
   }
   .auth-hero { background-image: var(--grain); background-size: 180px 180px; }
   @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+
+  .logo-badge { padding:0; overflow:hidden; }
+  .logo-img { display:block; width:100%; height:100%; object-fit:cover; }
+  /* ---------- Abertura animada 2.23 (curta, some sozinha) ---------- */
+  #mevl-splash { position:fixed; inset:0; z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#020f0f; color:#f4f7fa; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; transition:opacity .35s ease, visibility .35s; }
+  #mevl-splash.done { opacity:0; visibility:hidden; pointer-events:none; }
+  #mevl-splash .sp-icon { width:132px; height:132px; border-radius:30px; animation:sp-pop .55s cubic-bezier(.34,1.45,.64,1) backwards; box-shadow:0 18px 44px rgba(0,228,193,.22); }
+  #mevl-splash .sp-name { font-size:28px; font-weight:800; letter-spacing:-.02em; animation:sp-rise .5s ease .12s backwards; }
+  #mevl-splash .sp-sub { font-size:14px; color:#9aa6b8; margin-top:-8px; animation:sp-rise .5s ease .2s backwards; }
+  #mevl-splash .sp-bar { width:120px; height:4px; border-radius:999px; background:#12312b; overflow:hidden; margin-top:10px; }
+  #mevl-splash .sp-bar i { display:block; height:100%; width:100%; border-radius:999px; background:#00e4c1; transform-origin:left; animation:sp-load .95s cubic-bezier(.4,0,.2,1) backwards; }
+  @keyframes sp-pop { 0% { opacity:0; transform:translateY(16px) scale(.78) rotate(-3deg); } 65% { opacity:1; transform:translateY(-3px) scale(1.04) rotate(1deg); } 100% { opacity:1; transform:none; } }
+  @keyframes sp-rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  @keyframes sp-load { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { #mevl-splash .sp-icon,#mevl-splash .sp-name,#mevl-splash .sp-sub,#mevl-splash .sp-bar i { animation:none; } }
 </style>
 </head>
 <body>
+<div id="mevl-splash" role="presentation" aria-hidden="true"><img class="sp-icon" src="icon-512.png" alt="" width="132" height="132" /><div class="sp-name">Mevl Finanças</div><div class="sp-sub">seu dinheiro, organizado</div><div class="sp-bar"><i></i></div></div>
+<script>(function(){var s=document.getElementById("mevl-splash");if(!s)return;var done=false;function hide(){if(done)return;done=true;s.classList.add("done");setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},420);}var reduce=false;try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}s.addEventListener("click",hide);setTimeout(hide,reduce?180:1050);})();</script>
 <div id="app" data-theme="escuro"><main id="root"></main></div>
 <div id="sheet-root"></div>
 <div id="toast-root" aria-live="polite"></div>
@@ -2926,10 +2949,7 @@ function dadosCardHtml() {
 
 /* ----- telas de conta ----- */
 function logoHtml() {
-  return '<div class="logo-badge bord-soft" aria-hidden="true"><svg class="logo-m" viewBox="0 0 100 100" role="presentation" focusable="false">' +
-    '<path class="logo-m-main" d="M24 74V36l20 20 14-14"/>' +
-    '<path class="logo-m-arrow" d="M56 44 76 26M62 25h15v15"/>' +
-    '<path class="logo-m-leg" d="M68 50v24"/></svg></div>';
+  return '<div class="logo-badge bord-soft" aria-hidden="true"><img class="logo-img" src="icon-192.png" alt="" width="68" height="68" /></div>';
 }
 function authChartHtml(pillText) {
   var bars = [[18,58],[58,48],[98,54],[138,38],[178,44],[218,28],[258,34],[298,18]];
@@ -3023,7 +3043,7 @@ function screenAjustes() {
       'Limite honesto: se apagar o app ou limpar os dados dele sem conta, os dados deste aparelho se perdem.</p>' +
       '<div style="margin-top:10px">' +
       '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
-      '<div class="set-row"><span class="k">Versão</span><span class="v">2.22</span></div>' +
+      '<div class="set-row"><span class="k">Versão</span><span class="v">2.23</span></div>' +
       '<div class="set-row"><span class="k">Dados</span><span class="v">Neste aparelho</span></div>' +
       '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div></div>" +
       '<button type="button" class="wide-btn accent" data-act="go-auth">Entrar ou criar conta (opcional)</button>' +
@@ -3050,7 +3070,7 @@ function screenAjustes() {
     '<div class="set-row"><span class="k">Sincronização</span><span class="v">' + esc(syncLabel()) + "</span></div>" +
     '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div>" +
     '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
-    '<div class="set-row"><span class="k">Versão</span><span class="v">2.22</span></div></div>' +
+    '<div class="set-row"><span class="k">Versão</span><span class="v">2.23</span></div></div>' +
     (isJeanEmail() && !AUTH.emailVerified
       ? '<p class="form-ok" role="status">Jean: confirme seu e-mail para ver e-books/projetos e trazer seus dados.</p>'
       : "") +
