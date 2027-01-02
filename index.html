@@ -142,6 +142,15 @@
   .chip.active { color: var(--on-accent); }
   .chip.active .cdot { background: var(--on-accent); color: var(--accent); }
   .chip span.lbl { overflow: hidden; text-overflow: ellipsis; }
+  /* Barra de ações com 4-5 itens: ícone sobre o nome, nome inteiro, sem aperto */
+  .chips-many { border-radius: 28px; gap: 4px; padding: 5px; }
+  .chips-many .pill { top: 5px; bottom: 5px; left: 5px; border-radius: 23px; width: calc((100% - 10px - (var(--n) - 1) * 4px) / var(--n)); }
+  .chips-many .chip { flex-direction: column; gap: 3px; padding: 7px 2px 6px; font-size: 10.5px; line-height: 1.15; min-height: 52px; border-radius: 23px; }
+  .chips-many .chip .cdot { height: 20px; width: 20px; }
+  .chips-many .chip span.lbl { overflow: visible; text-overflow: clip; }
+  .head-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .apoie-top { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: transparent; border: 1px solid var(--border); padding: 2px 9px 2px 7px; font-size: 11px; font-weight: 700; color: var(--dim); min-height: 24px; }
+  .apoie-top svg { color: var(--accent-text); }
 
   .card { border-radius: 28px; background: var(--surface); padding: 20px; position: relative; }
   .insight { margin-top: 20px; font-size: 13px; line-height: 1.6; color: var(--dim); }
@@ -804,7 +813,7 @@ var S = {
   notice: "",
   sheet: null, confirm: null,
   highlightTxId: null, deletingTxId: null, highlightGoalId: null,
-  range: 6, chartSel: null, pieSel: null,
+  range: 12, chartSel: null, pieSel: null,
   txQuery: "", txFilter: "todas", chartModel: "modelo1", chartPeriod: "mes",
   dayFilter: "todos", daySearch: "",
   chipsActive: {}
@@ -864,13 +873,14 @@ function monthArrows(size) {
 }
 function actionChips(id, ariaLabel, items) {
   var active = S.chipsActive[id] || 0;
-  var html = '<section class="chips bord-soft" data-chips="' + id + '" aria-label="' + esc(ariaLabel) + '" style="--n:' + items.length + '">' +
-    '<span class="pill" aria-hidden="true" style="transform:translateX(calc(' + active + ' * (100% + 6px)))"></span>';
+  var many = items.length >= 4;
+  var html = '<section class="chips' + (many ? " chips-many" : "") + ' bord-soft" data-chips="' + id + '" aria-label="' + esc(ariaLabel) + '" style="--n:' + items.length + '">' +
+    '<span class="pill" aria-hidden="true" style="transform:translateX(calc(' + active + ' * (100% + ' + (many ? 4 : 6) + 'px)))"></span>';
   items.forEach(function (item, i) {
     html += '<button type="button" class="chip anim-pop' + (i === active ? " active" : "") + '" data-act="chip" data-chips-id="' + id +
       '" data-index="' + i + '" data-do="' + item.do + '"' + (item.arg ? ' data-arg="' + item.arg + '"' : "") +
       ' aria-label="' + esc(item.aria || item.label) + '" style="animation-delay:' + (220 + i * 90) + 'ms">' +
-      '<span class="cdot" aria-hidden="true">' + icon(item.icon, 10, 2.8) + '</span><span class="lbl">' + esc(item.label) + "</span></button>";
+      '<span class="cdot" aria-hidden="true">' + icon(item.icon, many ? 12 : 10, 2.8) + '</span><span class="lbl">' + esc(item.label) + "</span></button>";
   });
   return html + "</section>";
 }
@@ -925,14 +935,43 @@ function axisLabel(cents) {
   if (Math.abs(reais) >= 5000) return (reais / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil";
   return "R$ " + reais.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
 }
+function txMonthKey(tx) {
+  var d = String((tx && tx.date) || "");
+  var m = d.match(/(\d{4})-(\d{2})/);
+  if (m) return m[1] + "-" + m[2];
+  m = d.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (m) return m[3] + "-" + m[2];
+  return "";
+}
 function balancePoints() {
   var byMonth = {};
-  visibleTxs().forEach(function (tx) {
-    var key = tx.date.slice(0, 7);
+  function add(key, type, cents) {
+    if (!key) return;
     if (!byMonth[key]) byMonth[key] = { entradas: 0, saidas: 0 };
-    if (tx.type === "income") byMonth[key].entradas += tx.amount_cents;
-    else byMonth[key].saidas += tx.amount_cents;
+    if (type === "income") byMonth[key].entradas += cents;
+    else byMonth[key].saidas += cents;
+  }
+  var ebookTxByMonth = {};
+  visibleTxs().forEach(function (tx) {
+    var key = txMonthKey(tx);
+    var cents = Math.round(Number(tx.amount_cents) || 0);
+    add(key, tx.type, cents);
+    if (String(tx.category||"").trim().toLowerCase() === "vendas de e-books" && tx.type === "income") ebookTxByMonth[key] = (ebookTxByMonth[key] || 0) + cents;
   });
+  /* Histórico de vendas de e-books (DB.days) entra no gráfico mesmo
+     quando o mês não tem lançamento correspondente — sem duplicar:
+     só a parte que ainda não está nos lançamentos daquele mês. */
+  if (isAdmin()) {
+    var daysByMonth = {};
+    (DB.days || []).forEach(function (d) {
+      var key = txMonthKey(d);
+      if (key) daysByMonth[key] = (daysByMonth[key] || 0) + Math.round(Number(d.revenue_cents) || 0);
+    });
+    Object.keys(daysByMonth).forEach(function (key) {
+      var missing = daysByMonth[key] - (ebookTxByMonth[key] || 0);
+      if (missing > 0) add(key, "income", missing);
+    });
+  }
   var keys = [];
   for (var i = S.range - 1; i >= 0; i--) keys.push(monthKeyOffset(S.month, -i));
   var acumulado = 0;
@@ -1379,7 +1418,8 @@ function screenInicio() {
   var html = '<header class="head-row anim-rise-blur"><div class="head-id">' + avatarHtml() + '<div>' +
     '<p class="greet">' + splitText("Olá" + (firstName() ? ", " + firstName() : "")) + "</p>" +
     '<p class="sub">Mevl Finanças · seu dinheiro, sob controle</p>' +
-    '<button type="button" class="badge sync-badge" data-act="go" data-tab="ajustes">' + esc(syncLabel()) + "</button>" +
+    '<span class="head-badges"><button type="button" class="badge sync-badge" data-act="go" data-tab="ajustes">' + esc(syncLabel()) + "</button>" +
+    '<button type="button" class="apoie-top" data-act="apoie" aria-label="Apoie o projeto">' + icon("heartPulse", 12, 2.2) + "Apoie</button></span>" +
     '</div></div><div class="head-actions">' + monthArrows(14) +
     '<button type="button" class="theme-btn bord-soft anim-pop" data-act="go" data-tab="ajustes" aria-label="Ajustes" title="Ajustes">' + icon("settings", 18, 1.8) + "</button>" +
     themeToggle() + "</div></header>";
@@ -1396,7 +1436,6 @@ function screenInicio() {
 
   html += balanceChart();
   html += billsAlertHtml();
-  html += apoieNoteHtml();
   html += importCardHtml();
   html += '<p class="insight anim-rise-blur" style="animation-delay:200ms">' + esc(insight) + "</p>";
 
@@ -3043,7 +3082,7 @@ function screenAjustes() {
       'Limite honesto: se apagar o app ou limpar os dados dele sem conta, os dados deste aparelho se perdem.</p>' +
       '<div style="margin-top:10px">' +
       '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
-      '<div class="set-row"><span class="k">Versão</span><span class="v">2.26</span></div>' +
+      '<div class="set-row"><span class="k">Versão</span><span class="v">2.27</span></div>' +
       '<div class="set-row"><span class="k">Dados</span><span class="v">Neste aparelho</span></div>' +
       '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div></div>" +
       '<button type="button" class="wide-btn accent" data-act="go-auth">Entrar ou criar conta (opcional)</button>' +
@@ -3070,7 +3109,7 @@ function screenAjustes() {
     '<div class="set-row"><span class="k">Sincronização</span><span class="v">' + esc(syncLabel()) + "</span></div>" +
     '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div>" +
     '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
-    '<div class="set-row"><span class="k">Versão</span><span class="v">2.26</span></div></div>' +
+    '<div class="set-row"><span class="k">Versão</span><span class="v">2.27</span></div></div>' +
     (isJeanEmail() && !AUTH.emailVerified
       ? '<p class="form-ok" role="status">Jean: confirme seu e-mail para ver e-books/projetos e trazer seus dados.</p>'
       : "") +
@@ -3832,7 +3871,7 @@ document.addEventListener("pointermove", function (e) {
   var pill = section.querySelector(".pill");
   if (pill) {
     pill.classList.add("dragging");
-    pill.style.transform = "translateX(calc(" + pos + " * (100% + 6px)))";
+    pill.style.transform = "translateX(calc(" + pos + " * (100% + " + (section.classList.contains("chips-many") ? 4 : 6) + "px)))";
   }
   buttons.forEach(function (b, i) { b.classList.toggle("active", Math.round(pos) === i); });
 });
