@@ -151,6 +151,9 @@
   .head-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .apoie-top { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: transparent; border: 1px solid var(--border); padding: 2px 9px 2px 7px; font-size: 11px; font-weight: 700; color: var(--dim); min-height: 24px; }
   .apoie-top svg { color: var(--accent-text); }
+  .apoie-head { margin-top: 0; height: 34px; min-height: 34px; padding: 0 12px 0 10px; font-size: 11.5px; white-space: nowrap; background: var(--surface); color: var(--text); }
+  .home-head-actions { flex-direction: column; align-items: flex-end; gap: 6px; }
+  .home-head-row { display: flex; align-items: center; gap: 6px; }
 
   .card { border-radius: 28px; background: var(--surface); padding: 20px; position: relative; }
   .insight { margin-top: 20px; font-size: 13px; line-height: 1.6; color: var(--dim); }
@@ -597,6 +600,7 @@
 .x-cal-d{min-height:42px;border:1px solid var(--border);border-radius:8px;padding:4px;font-size:12px}.x-cal-d small{display:block;font-size:9px;color:var(--dim)}
 .x-cal-d.pos{border-color:var(--accent)}.x-cal-d.neg{border-color:var(--negative)}
 .x-more-btn{width:100%;margin-top:12px;padding:13px;border-radius:16px;background:var(--surface);color:var(--text);border:1px solid var(--border);font-weight:700;cursor:pointer}
+.home-subs{margin-top:12px}.home-subs-head{cursor:default}.home-subs-total{font-size:19px;font-weight:800;color:var(--accent-text);white-space:nowrap}.home-subs-total small{display:inline;margin:0;color:inherit;font-size:11px;font-weight:700}.home-subs .wide-btn{margin-top:10px}.home-subs .x-row{gap:7px}.home-subs .x-acts{flex-wrap:nowrap;gap:5px}.home-subs .x-acts button{padding:5px 8px;font-size:11.5px}
 html.x-noanim *,html.x-noanim *::before,html.x-noanim *::after{animation:none!important;transition:none!important}
 html.x-contrast{--dim:#d7dee9;--border:#7b8ba3}
 </style>
@@ -635,6 +639,7 @@ var ICONS = {
   moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
   piggy: '<circle cx="11" cy="13" r="7"/><path d="m17.5 9.5 3.5-2v5"/><path d="M8.5 11.5h.01"/><path d="M8 19.5V22M14.5 19.5V22"/><path d="M11 2.5v3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10.5 9.5 5 2.5-5 2.5z"/>',
   receipt: '<path d="M5 3h14v18l-2.3-1.6L14.3 21l-2.3-1.6L9.7 21l-2.4-1.6L5 21z"/><path d="M9 8h6M9 12h6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   bag: '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
@@ -1436,6 +1441,31 @@ function chartsSection() {
   return html + "</section>";
 }
 
+/* ---------- Assinaturas/streaming na home (2.31): na frente, não escondido ---------- */
+function homeSubsHtml() {
+  var subs = ensureExtras().subs.slice().sort(function (a, b) { return (a.day || 0) - (b.day || 0); });
+  var total = subs.reduce(function (a, x) { return a + (x.amount_cents || 0); }, 0);
+  var today = new Date(); var td = today.getDate();
+  function daysTo(day) { var d = Math.min(28, Math.max(1, day || 1)); if (d >= td) return d - td; var dim = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(); return dim - td + d; }
+  var next = subs.length ? subs.slice().sort(function (a, b) { return daysTo(a.day) - daysTo(b.day); })[0] : null;
+  var sub = subs.length
+    ? subs.length + (subs.length === 1 ? " assinatura" : " assinaturas") + " · " + next.name + (daysTo(next.day) === 0 ? " hoje" : daysTo(next.day) === 1 ? " amanhã" : " em " + daysTo(next.day) + " dias")
+    : "Streaming, apps e serviços mensais";
+  var html = '<section class="x-sec bord home-subs anim-card" aria-label="Assinaturas e streaming">' +
+    '<div class="x-head home-subs-head"><span><b>' + icon("play", 15, 2.2) + ' Assinaturas · streaming</b><small>' + esc(sub) + '</small></span>' +
+    '<span class="home-subs-total num">' + esc(fmt(total)) + '<small>/mês</small></span></div><div class="x-body">';
+  if (subs.length) {
+    html += subs.map(function (x) {
+      var dd = daysTo(x.day);
+      return xRow(x.name, "Dia " + Math.min(28, Math.max(1, x.day || 1)) + (dd === 0 ? " · hoje" : dd === 1 ? " · amanhã" : " · em " + dd + " dias"), fmt(x.amount_cents), xActs("sub", x.id));
+    }).join("");
+  } else {
+    html += '<p class="sheet-sub">Nenhuma assinatura ainda. Cadastre Netflix, Spotify, apps e serviços que cobram todo mês — o total fica aqui na frente.</p>';
+  }
+  html += '<button type="button" class="wide-btn accent" data-act="x-add" data-kind="sub">Adicionar assinatura</button></div></section>';
+  return html;
+}
+
 /* ---------- tela Início ---------- */
 function screenInicio() {
   var t = totals();
@@ -1451,11 +1481,11 @@ function screenInicio() {
   var html = '<header class="head-row anim-rise-blur"><div class="head-id">' + avatarHtml() + '<div>' +
     '<p class="greet">' + splitText("Olá" + (firstName() ? ", " + firstName() : "")) + "</p>" +
     '<p class="sub">Mevl Finanças · seu dinheiro, sob controle</p>' +
-    '<span class="head-badges"><button type="button" class="badge sync-badge" data-act="go" data-tab="ajustes">' + esc(syncLabel()) + "</button>" +
-    '<button type="button" class="apoie-top" data-act="apoie" aria-label="Apoie o projeto">' + icon("heartPulse", 12, 2.2) + "Apoie</button></span>" +
-    '</div></div><div class="head-actions">' + monthArrows(14) +
-    '<button type="button" class="theme-btn bord-soft anim-pop" data-act="go" data-tab="ajustes" aria-label="Ajustes" title="Ajustes">' + icon("settings", 18, 1.8) + "</button>" +
-    themeToggle() + "</div></header>";
+    '<span class="head-badges"><button type="button" class="badge sync-badge" data-act="go" data-tab="ajustes">' + esc(syncLabel()) + "</button></span>" +
+    '</div></div><div class="head-actions home-head-actions">' +
+    '<button type="button" class="apoie-top apoie-head bord-soft" data-act="apoie" aria-label="Apoie o projeto">' + icon("heartPulse", 13, 2.2) + "Apoie o projeto</button>" +
+    '<span class="home-head-row"><button type="button" class="theme-btn bord-soft anim-pop" data-act="go" data-tab="ajustes" aria-label="Ajustes" title="Ajustes">' + icon("settings", 18, 1.8) + "</button>" +
+    themeToggle() + "</span></div></header>";
 
   var mainChips = [
     { icon: "arrowDownLeft", label: "Entrada", do: "add-tx", arg: "income" },
@@ -1468,6 +1498,7 @@ function screenInicio() {
     actionChips("main", "Ações rápidas", mainChips) + "</div>";
 
   html += balanceChart();
+  html += homeSubsHtml();
   html += '<button type="button" class="x-more-btn bord-soft" data-act="go" data-tab="mais">Mais recursos · orçamentos, cartões, insights, Pix e mais</button>';
   html += billsAlertHtml();
   html += importCardHtml();
@@ -3131,7 +3162,7 @@ function screenAjustes() {
       'Limite honesto: se apagar o app ou limpar os dados dele sem conta, os dados deste aparelho se perdem.</p>' +
       '<div style="margin-top:10px">' +
       '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
-      '<div class="set-row"><span class="k">Versão</span><span class="v">2.30</span></div>' +
+      '<div class="set-row"><span class="k">Versão</span><span class="v">2.31</span></div>' +
       '<div class="set-row"><span class="k">Dados</span><span class="v">Neste aparelho</span></div>' +
       '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div></div>" +
       '<button type="button" class="wide-btn accent" data-act="go-auth">Entrar ou criar conta (opcional)</button>' +
@@ -3158,7 +3189,7 @@ function screenAjustes() {
     '<div class="set-row"><span class="k">Sincronização</span><span class="v">' + esc(syncLabel()) + "</span></div>" +
     '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div>" +
     '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
-    '<div class="set-row"><span class="k">Versão</span><span class="v">2.30</span></div></div>' +
+    '<div class="set-row"><span class="k">Versão</span><span class="v">2.31</span></div></div>' +
     (isJeanEmail() && !AUTH.emailVerified
       ? '<p class="form-ok" role="status">Jean: confirme seu e-mail para ver e-books/projetos e trazer seus dados.</p>'
       : "") +
