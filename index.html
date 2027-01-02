@@ -160,12 +160,12 @@
   .combined-line .chips { margin-top: 6px; }
 
   .balance { margin-top: 12px; overflow: hidden; }
-  .balance h3 { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+  .balance h3 { white-space:nowrap; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; letter-spacing: .02em; }
   .eye-btn { display: flex; height: 36px; width: 36px; align-items: center; justify-content: center; border-radius: 999px; color: var(--dim); }
   .balance .amount { margin-top: 6px; white-space: nowrap; font-size: clamp(21px, 6.4vw, 30px); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
   .balance .delta { margin-top: 8px; font-size: 13px; font-weight: 500; }
-  .range { display: flex; flex-shrink: 0; gap: 4px; }
-  .range button { border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: var(--dim); min-height: 32px; }
+  .range { display: flex; flex-shrink: 0; gap: 2px; }
+  .range button { border-radius: 999px; padding: 4px 7px; font-size: 11.5px; font-weight: 700; color: var(--dim); min-height: 32px; }
   .legend { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); position: relative; }
   .legend span { display: flex; align-items: center; gap: 6px; }
   .legend .line-sw { display: inline-block; height: 3px; width: 20px; border-radius: 999px; }
@@ -972,6 +972,51 @@ function balancePoints() {
       if (missing > 0) add(key, "income", missing);
     });
   }
+  if (S.range === 1) {
+    /* Atual: mês selecionado dia a dia (até hoje se for o mês corrente) */
+    var mp = S.month.split("-").map(Number);
+    var lastDay = new Date(mp[0], mp[1], 0).getDate();
+    var today = new Date();
+    if (S.month === monthKeyOf(today)) lastDay = today.getDate();
+    var byDay = {};
+    function addDay(day, type, cents) {
+      if (!day) return;
+      if (!byDay[day]) byDay[day] = { entradas: 0, saidas: 0 };
+      if (type === "income") byDay[day].entradas += cents; else byDay[day].saidas += cents;
+    }
+    var ebookDay = {};
+    visibleTxs().forEach(function (tx) {
+      if (txMonthKey(tx) !== S.month) return;
+      var m = String(tx.date || "").match(/(\d{4})-(\d{2})-(\d{2})/) || String(tx.date || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      var day = m ? Number(m[1].length === 4 ? m[3] : m[1]) : 0;
+      var cents = Math.round(Number(tx.amount_cents) || 0);
+      addDay(day, tx.type, cents);
+      if (String(tx.category||"").trim().toLowerCase() === "vendas de e-books" && tx.type === "income") ebookDay[day] = (ebookDay[day] || 0) + cents;
+    });
+    if (isAdmin()) {
+      var daysDay = {};
+      (DB.days || []).forEach(function (d) {
+        if (txMonthKey(d) !== S.month) return;
+        var m = String(d.date || "").match(/(\d{4})-(\d{2})-(\d{2})/) || String(d.date || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        var day = m ? Number(m[1].length === 4 ? m[3] : m[1]) : 0;
+        if (day) daysDay[day] = (daysDay[day] || 0) + Math.round(Number(d.revenue_cents) || 0);
+      });
+      Object.keys(daysDay).forEach(function (day) {
+        var missing = daysDay[day] - (ebookDay[day] || 0);
+        if (missing > 0) addDay(Number(day), "income", missing);
+      });
+    }
+    var acc0 = 0;
+    Object.keys(byMonth).forEach(function (key) { if (key < S.month) acc0 += byMonth[key].entradas - byMonth[key].saidas; });
+    var out = [];
+    for (var dnum = 1; dnum <= lastDay; dnum++) {
+      var e = byDay[dnum] || { entradas: 0, saidas: 0 };
+      var variacaoD = e.entradas - e.saidas;
+      acc0 += variacaoD;
+      out.push({ key: S.month + "-" + pad(dnum), label: String(dnum), acumulado: acc0, variacao: variacaoD, entradas: e.entradas, saidas: e.saidas, daily: true });
+    }
+    return out;
+  }
   var keys = [];
   for (var i = S.range - 1; i >= 0; i--) keys.push(monthKeyOffset(S.month, -i));
   var acumulado = 0;
@@ -1043,7 +1088,7 @@ function balanceChart() {
   points.forEach(function (p, i) {
     var sel = S.chartSel === i;
     svg += '<circle cx="' + xFor(i).toFixed(1) + '" cy="' + yFor(p.acumulado).toFixed(1) + '" r="' + (sel ? 5 : 3) + '" fill="' + green + '"/>' +
-      '<text x="' + xFor(i).toFixed(1) + '" y="' + (plotB + 20) + '" font-size="12" text-anchor="middle" fill="var(--dim)">' + esc(p.label) + "</text>" +
+      ((points.length > 14 && i % 5 !== 0 && i !== points.length - 1) ? "" : '<text x="' + xFor(i).toFixed(1) + '" y="' + (plotB + 20) + '" font-size="12" text-anchor="middle" fill="var(--dim)">' + esc(p.label) + "</text>") +
       '<rect x="' + (xFor(i) - slot / 2).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + H + '" fill="transparent" data-act="chart-point" data-index="' + i + '" style="cursor:pointer"><title>' + esc(monthLabel(p.key)) + "</title></rect>";
   });
   svg += '<line x1="' + plotL + '" x2="' + plotR + '" y1="' + plotB + '" y2="' + plotB + '" stroke="var(--border)"/></svg>';
@@ -1053,16 +1098,17 @@ function balanceChart() {
     var p = points[S.chartSel];
     var leftPct = Math.min(78, Math.max(22, (xFor(S.chartSel) / W) * 100));
     tip = '<div class="chart-tip bord-soft" style="left:' + leftPct + '%">' +
-      '<p class="t">' + esc(monthLabel(p.key)) + "</p>" +
+      '<p class="t">' + esc(p.daily ? ("Dia " + p.label + " · " + monthLabel(p.key)) : monthLabel(p.key)) + "</p>" +
       '<p class="d num">Saldo acumulado: <b>' + esc(fmt(p.acumulado)) + "</b></p>" +
       '<p class="d num">Variação: <b>' + (p.variacao >= 0 ? "+" : "−") + esc(fmt(Math.abs(p.variacao))) + "</b></p>" +
       '<p class="d num">Entradas ' + esc(fmt(p.entradas)) + " · Saídas " + esc(fmt(p.saidas)) + "</p></div>";
   }
 
-  var rangeBtns = [3, 6, 12].map(function (v) {
+  var rangeBtns = [1, 3, 6, 12].map(function (v) {
     var on = S.range === v;
-    return '<button type="button" data-act="range" data-value="' + v + '" aria-label="' + v + ' meses" aria-pressed="' + on + '"' +
-      (on ? ' style="background:' + green + ";color:" + (claro() ? "#111111" : "#06231c") + '"' : "") + ">" + v + "M</button>";
+    var lbl = v === 1 ? "Hoje" : v + "M";
+    return '<button type="button" data-act="range" data-value="' + v + '" aria-label="' + (v === 1 ? "Hoje, mês atual dia a dia" : v + " meses") + '" aria-pressed="' + on + '"' +
+      (on ? ' style="background:' + green + ";color:" + (claro() ? "#111111" : "#06231c") + '"' : "") + ">" + lbl + "</button>";
   }).join("");
 
   return '<section class="balance card bord claro-black anim-card" aria-label="Gráfico do saldo atual">' +
@@ -1070,16 +1116,16 @@ function balanceChart() {
     '<h3>saldo atual <button type="button" class="eye-btn" data-act="toggle-hidden" aria-label="' + (S.hidden ? "Mostrar saldo" : "Ocultar saldo") +
     '" aria-pressed="' + S.hidden + '">' + icon(S.hidden ? "eyeOff" : "eye", 16) + "</button></h3>" +
     '<p class="amount num">' + (S.hidden ? "R$ ••••" : animMoney("saldo", current ? current.acumulado : 0, false, true)) + "</p>" +
-    '<p class="delta num" style="color:' + ((current && current.variacao >= 0) ? green : gray) + '">' +
-    ((current && current.variacao >= 0) ? "↑ " : "↓ ") + esc(fmt(Math.abs(current ? current.variacao : 0))) + " " +
+    '<p class="delta num" style="color:' + (((S.range === 1 ? periodNet : (current ? current.variacao : 0)) >= 0) ? green : gray) + '">' +
+    (((S.range === 1 ? periodNet : (current ? current.variacao : 0)) >= 0) ? "↑ " : "↓ ") + esc(fmt(Math.abs(S.range === 1 ? periodNet : (current ? current.variacao : 0)))) + " " +
     (isCurrentMonth ? "neste mês" : "em " + esc(monthLabel(S.month))) + "</p></div>" +
     '<div class="range" role="group" aria-label="Período do gráfico">' + rangeBtns + "</div></div>" +
     '<div class="legend"><span><span class="line-sw" style="background:' + green + '"></span>Saldo acumulado</span>' +
     '<span><span class="bar-sw" style="background:' + green + '"></span>Variação do mês</span></div>' +
     '<p class="meta num">No período: ' + (periodNet >= 0 ? "+" : "−") + esc(fmt(Math.abs(periodNet))) +
     (peak ? " · pico de " + esc(fmt(peak.acumulado)) + " em " + esc(peak.label) : "") + "</p>" +
-    '<p class="meta num">Entradas <b class="g">' + esc(fmt(current ? current.entradas : 0)) + '</b>  ·  Saídas <b class="r">' +
-    esc(fmt(current ? current.saidas : 0)) + "</b></p>" +
+    '<p class="meta num">Entradas <b class="g">' + esc(fmt(S.range === 1 ? points.reduce(function(a,p){return a+p.entradas;},0) : (current ? current.entradas : 0))) + '</b>  ·  Saídas <b class="r">' +
+    esc(fmt(S.range === 1 ? points.reduce(function(a,p){return a+p.saidas;},0) : (current ? current.saidas : 0))) + "</b></p>" +
     '<div class="chart-wrap">' + tip + svg + "</div>" +
     '<p class="chart-hint">Toque no gráfico para inspecionar</p></section>';
 }
@@ -3082,7 +3128,7 @@ function screenAjustes() {
       'Limite honesto: se apagar o app ou limpar os dados dele sem conta, os dados deste aparelho se perdem.</p>' +
       '<div style="margin-top:10px">' +
       '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
-      '<div class="set-row"><span class="k">Versão</span><span class="v">2.27</span></div>' +
+      '<div class="set-row"><span class="k">Versão</span><span class="v">2.28</span></div>' +
       '<div class="set-row"><span class="k">Dados</span><span class="v">Neste aparelho</span></div>' +
       '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div></div>" +
       '<button type="button" class="wide-btn accent" data-act="go-auth">Entrar ou criar conta (opcional)</button>' +
@@ -3109,7 +3155,7 @@ function screenAjustes() {
     '<div class="set-row"><span class="k">Sincronização</span><span class="v">' + esc(syncLabel()) + "</span></div>" +
     '<div class="set-row"><span class="k">Tema</span><span class="v">' + (claro() ? "Claro" : "Escuro") + "</span></div>" +
     '<div class="set-row"><span class="k">Acesso</span><span class="v">Grátis para sempre</span></div>' +
-    '<div class="set-row"><span class="k">Versão</span><span class="v">2.27</span></div></div>' +
+    '<div class="set-row"><span class="k">Versão</span><span class="v">2.28</span></div></div>' +
     (isJeanEmail() && !AUTH.emailVerified
       ? '<p class="form-ok" role="status">Jean: confirme seu e-mail para ver e-books/projetos e trazer seus dados.</p>'
       : "") +
